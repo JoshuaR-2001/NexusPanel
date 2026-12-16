@@ -1,0 +1,107 @@
+# ═══════════════════════════════════════════════════════════════════
+#  Space Engineers 1 — Dedicated Server (Proton-Wine 11 + fsync)
+# ═══════════════════════════════════════════════════════════════════
+#
+#  Windows-only Spiel. Das Image nexus/space-engineers-ng betreibt den
+#  Server mit Proton-Wine 11 und fsync auf Debian 13 — bei gleicher Welt
+#  rund 40 % weniger CPU und halb so viel Rechenzeit je Simulationsschritt
+#  wie die frühere Wine-9-Variante (jetzt: Template space_engineers_wine).
+#
+#  Das Image liegt in keiner Registry. Es wird auf jedem Node einmal lokal
+#  gebaut: `./install.sh images` (Quelle: images/space-engineers-ng/).
+#  Erststart lädt ~8 GB via SteamCMD (App-ID 298740) — bis "Game ready"
+#  im Log vergehen einige Minuten.
+#
+#  Bundle-Aufbau:
+#    template.yaml   ← diese Datei
+#    scripts/start.sh              Startscript (ersetzt das Image-Entrypoint)
+#    files/SpaceEngineers-Dedicated.cfg   Default-Config für neue Instanzen
+#
+#  Slugs, die mit "space_engineers" beginnen, bekommen im Panel die
+#  SE-Funktionen (Konfigurations-, Mod-Tab, Admin-Knöpfe).
+#
+# ═══════════════════════════════════════════════════════════════════
+
+name: Space Engineers
+slug: space_engineers
+description: Space Engineers 1 Dedicated Server (Proton-Wine 11 + fsync auf Debian 13)
+image: nexus/space-engineers-ng:1.0
+beta: true
+
+
+# ── Start ──────────────────────────────────────────────────────────
+# Ersetzt das Image-Entrypoint. Das Script seedet beim ersten Start eine
+# Default-Config, lädt danach automatisch den neuesten Save und
+# synchronisiert Einstellungen/Mods/Admins in die Welt-Config.
+command_file: scripts/start.sh
+
+
+# ── Netzwerk ───────────────────────────────────────────────────────
+routing: udp
+default_port: 27016
+ports:
+  - container: 27016
+    protocol: udp
+    description: Game Port
+    # SE meldet seinen Port selbst bei Steam an. Ist 27016 auf dem Node schon
+    # vergeben, lauscht dieser Server im Container auf seinem Host-Port; das
+    # Startscript trägt SE_PORT als ServerPort in die Config ein. Ohne das
+    # zeigt der Listeneintrag eines zweiten SE-Servers auf den ersten.
+    match_host_env: SE_PORT
+
+
+# ── Container-Umgebung ─────────────────────────────────────────────
+# WINEFSYNC und PROTON_DISABLE_LSTEAMCLIENT setzt das Image (ohne Letzteres:
+# "Error starting Steam dedicated server").
+environment:
+  INSTANCE_NAME: "NexusSE"
+  SERVER_NAME: "NexusPanel Space Engineers"
+
+
+# ── Felder im Erstell-Assistenten ──────────────────────────────────
+config_fields:
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Space Engineers"
+    group: Allgemein
+  - key: INSTANCE_NAME
+    label: Instanz-Name (nur Buchstaben/Zahlen/-/_)
+    type: text
+    default: "NexusSE"
+    group: Allgemein
+
+
+# ── Persistente Daten ──────────────────────────────────────────────
+volumes:
+  # Ein Volume über dem gesamten Appdata-Baum deckt Installation
+  # (SpaceEngineersDedicated), Instanzen und Mods ab. SteamCMD liegt im Image.
+  - container: /appdata/space-engineers
+    description: Server-Daten (Installation, Instanzen, Mods)
+
+files:
+  root: /appdata/space-engineers/instances
+
+
+# ── Spielerliste ───────────────────────────────────────────────────
+# SE hat kein RCON — die Spieler werden aus dem Log gelesen. Muster am
+# Live-Server verifiziert (2026-07-25):
+#   Join:  "World request received: PlayerName"
+#   Leave: "User left PlayerName"
+# ("OnConnectedClient <name> attempt" kommt schon beim Verbindungs-
+# versuch, "World request received" erst beim tatsächlichen Join.)
+# leave_pattern aktiviert die stateful Join/Leave-Verrechnung.
+player_list:
+  method: log_parse
+  pattern: 'World request received: (?P<name>.+)'
+  leave_pattern: 'User left (?P<name>.+)'
+  tail: 5000
+
+
+# ── Konsole ────────────────────────────────────────────────────────
+# Kein RCON. Verwaltung über den Konfigurations- und den Mods-Tab.
+console:
+  attach: false
+
+mods:
+  enabled: false

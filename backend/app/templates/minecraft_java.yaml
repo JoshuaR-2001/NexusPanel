@@ -1,0 +1,310 @@
+name: Minecraft Java
+slug: minecraft_java
+image: itzg/minecraft-server:latest
+description: Minecraft Java Edition Server (Paper/Forge/Fabric)
+category: minecraft
+beta: false
+
+# Netzwerk
+routing: tcp
+default_port: 25565
+ports:
+  - container: 25565
+    protocol: tcp
+    description: Minecraft Server
+  - container: 25575
+    protocol: tcp
+    description: RCON
+    # RCON ist ein Verwaltungsport — nur lokal binden. Das Panel erreicht ihn
+    # über das interne Docker-Netz (Container-Name), er muss nicht auf dem Host
+    # veröffentlicht werden.
+    bind: 127.0.0.1
+
+# Umgebungsvariablen
+environment:
+  EULA: "TRUE"
+  TYPE: "PAPER"
+  VERSION: "LATEST"
+  MEMORY: "2G"
+  DIFFICULTY: "normal"
+  MODE: "survival"
+  MAX_PLAYERS: "20"
+  MOTD: "NexusPanel Minecraft Server"
+  RCON_PASSWORD: "nexus-rcon"
+  ENABLE_RCON: "true"
+  RCON_PORT: "25575"
+  SEED: ""
+  LEVEL: "world"
+  LEVEL_TYPE: "minecraft:normal"
+  VIEW_DISTANCE: "10"
+  SIMULATION_DISTANCE: "10"
+  SPAWN_PROTECTION: "16"
+  SERVER_PORT: "25565"
+  ENABLE_QUERY: "false"
+  QUERY_PORT: "25565"
+  USE_NATIVE_TRANSPORT: "true"
+
+# Konfigurierbare Felder im Wizard mit Gruppierung
+config_fields:
+  # === Allgemein ===
+  - key: VERSION
+    label: Minecraft Version
+    type: text
+    default: "LATEST"
+    group: Allgemein
+  - key: TYPE
+    label: Server-Typ
+    type: select
+    options: ["PAPER", "FORGE", "NEOFORGE", "FABRIC", "VANILLA", "SPIGOT"]
+    default: "PAPER"
+    group: Allgemein
+  - key: MEMORY
+    label: Arbeitsspeicher
+    type: select
+    options: ["1G", "2G", "4G", "8G", "16G"]
+    default: "2G"
+    group: Allgemein
+  - key: DIFFICULTY
+    label: Schwierigkeit
+    type: select
+    options: ["peaceful", "easy", "normal", "hard"]
+    default: "normal"
+    group: Allgemein
+  - key: MAX_PLAYERS
+    label: Max. Spieler
+    type: number
+    default: 20
+    group: Allgemein
+  - key: MOTD
+    label: Server-Nachricht (MOTD)
+    type: text
+    default: "NexusPanel Minecraft Server"
+    group: Allgemein
+
+  # === Spielwelt ===
+  # itzg-Namen: MODE (gamemode), LEVEL (level-name), ENFORCE_SECURE_PROFILE.
+  # Die früheren Schlüssel GAMEMODE, LEVEL_NAME, ENFORCE_SECURE_CHAT kannte das
+  # Image nicht — die Felder blieben ohne Wirkung.
+  - key: MODE
+    label: Spielmodus
+    type: select
+    options: ["survival", "creative", "adventure", "spectator"]
+    default: "survival"
+    group: Spielwelt
+  - key: SEED
+    label: Level Seed
+    type: text
+    default: ""
+    group: Spielwelt
+  - key: LEVEL
+    label: Welt-Name
+    type: text
+    default: "world"
+    group: Spielwelt
+  - key: LEVEL_TYPE
+    label: Welt-Typ
+    type: select
+    options: ["default", "flat", "large_biomes", "amplified", "customized"]
+    default: "default"
+    group: Spielwelt
+  - key: HARDCORE
+    label: Hardcore-Modus
+    type: select
+    options: ["true", "false"]
+    default: "false"
+    group: Spielwelt
+  - key: GENERATE_STRUCTURES
+    label: Strukturen generieren
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Spielwelt
+
+  # === Spawn & Belebung ===
+  - key: SPAWN_PROTECTION
+    label: Spawn-Schutzradius
+    type: number
+    default: 16
+    group: Spawn & Belebung
+  - key: SPAWN_ANIMALS
+    label: Tiere spawnen
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Spawn & Belebung
+  - key: SPAWN_NPCS
+    label: NPCs spawnen
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Spawn & Belebung
+  - key: SPAWN_MONSTERS
+    label: Monster spawnen
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Spawn & Belebung
+
+  # === PvP & Bauen ===
+  - key: PVP
+    label: PvP aktivieren
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: PvP & Bauen
+  - key: ALLOW_NETHER
+    label: Nether erlauben
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: PvP & Bauen
+  - key: ENABLE_COMMAND_BLOCK
+    label: Command-Blöcke aktivieren
+    type: select
+    options: ["true", "false"]
+    default: "false"
+    group: PvP & Bauen
+
+  # === Network & RCON ===
+  # Keine Felder für SERVER_IP, SERVER_PORT, RCON_PORT: Die Ports gibt das Template
+  # fest vor (Routing über mc-router, Konsole über 25575). Ein anderer Wert im
+  # Container machte den Server unerreichbar bzw. die Konsole tot.
+  - key: ENABLE_RCON
+    label: RCON aktivieren
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Network & RCON
+  - key: RCON_PASSWORD
+    label: RCON Passwort
+    type: text
+    default: "nexus-rcon"
+    group: Network & RCON
+  - key: ENABLE_QUERY
+    label: Query-Protokoll aktivieren
+    type: select
+    options: ["true", "false"]
+    default: "false"
+    group: Network & RCON
+  - key: QUERY_PORT
+    label: Query-Port
+    type: number
+    default: 25565
+    group: Network & RCON
+
+  # === Chat & Logging ===
+  - key: ENFORCE_SECURE_PROFILE
+    label: Sichere Chat-Verbindung
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Chat & Logging
+
+  # === Whitelist & Sicherheit ===
+  - key: ENFORCE_WHITELIST
+    label: Whitelist erzwingen
+    type: select
+    options: ["true", "false"]
+    default: "false"
+    group: Whitelist & Sicherheit
+  # Kein Feld "Whitelist aktivieren": Das frühere WHITE_LIST kannte das Image
+  # nicht (wirkungslos). Ein wirksames Feld würde bei bestehenden Servern mit
+  # dem Standardwert "false" starten und eine im Spiel eingeschaltete Whitelist
+  # beim nächsten "Neu erstellen" abschalten. Einschalten: Konsole "whitelist on".
+  - key: RESOURCE_PACK
+    label: Resource-Pack URL
+    type: text
+    default: ""
+    group: Whitelist & Sicherheit
+  - key: ALLOW_FLIGHT
+    label: Fliegen erlauben
+    type: select
+    options: ["true", "false"]
+    default: "false"
+    group: Whitelist & Sicherheit
+  - key: PREVENT_PROXY_CONNECTIONS
+    label: Proxy-Verbindungen verhindern
+    type: select
+    options: ["true", "false"]
+    default: "false"
+    group: Whitelist & Sicherheit
+
+  # === Performance ===
+  - key: VIEW_DISTANCE
+    label: Sichtweite (Chunks)
+    type: number
+    default: 10
+    group: Performance
+  - key: SIMULATION_DISTANCE
+    label: Simulationsdistanz
+    type: number
+    default: 10
+    group: Performance
+  - key: PLAYER_IDLE_TIMEOUT
+    label: Idle-Timeout (Minuten)
+    type: number
+    default: 0
+    group: Performance
+  - key: MAX_WORLD_SIZE
+    label: Max. Weltgröße
+    type: number
+    default: 29999984
+    group: Performance
+  - key: USE_NATIVE_TRANSPORT
+    label: Native Transport
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Performance
+
+# Volumes
+volumes:
+  - container: /data
+    description: Server-Daten
+
+# Datei-Explorer Wurzelverzeichnis (im Container)
+files:
+  root: /data
+
+# Spielerliste
+player_list:
+  method: rcon
+  # Vanilla-Befehl mit Namensraum: Plugins wie EssentialsX ersetzen /list durch ein eigenes Format,
+  # das parse_regex nicht trifft. Geht nicht auf reinem Vanilla vor 1.13 (dort kein Namensraum).
+  command: "minecraft:list"
+  parse_regex: 'There are (\d+) of a max of (\d+) players online: (.*)'
+
+# RCON
+rcon:
+  port: 25575
+  password_env: RCON_PASSWORD
+
+# Console
+console:
+  attach: true
+  autocomplete:
+    - "say"
+    - "list"
+    - "op"
+    - "deop"
+    - "kick"
+    - "ban"
+    - "pardon"
+    - "whitelist"
+    - "gamemode"
+    - "difficulty"
+    - "time set"
+    - "weather"
+    - "tp"
+    - "give"
+    - "stop"
+    - "reload"
+
+# Modding
+mods:
+  enabled: true
+  path: /data/mods
+  sources:
+    - modrinth
+    - curseforge
+    - upload

@@ -1,0 +1,250 @@
+/* Template-Builder — eigene Styles, Theme-Variablen aus index.css */
+
+.builder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.builder-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.builder-card:hover {
+  border-color: var(--line-hi);
+  transform: translateY(-2px);
+}
+
+.builder-card-system { border-left: 3px solid var(--acc); }
+.builder-card-private { border-left: 3px solid var(--ok); }
+.builder-card-marketplace { border-left: 3px solid var(--warn); }
+
+.builder-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.builder-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--txt);
+}
+
+.builder-card-head code {
+  font-size: 11px;
+  color: var(--txt-mut);
+  font-family: var(--mono);
+}
+
+.builder-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--txt);
+  min-height: 38px;
+}
+
+.builder-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--txt-mut);
+}
+
+.builder-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.builder-card-actions .btn {
+  flex: 1;
+}
+
+.builder-vis {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  color: var(--txt-mut);
+  background: var(--surface);
+}
+.builder-vis-system { color: var(--acc); border-color: var(--acc); }
+.builder-vis-public { color: var(--warn); border-color: var(--warn); }
+.builder-vis-private { color: var(--txt-mut); }
+
+/* Builder-Form */
+.builder-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+
+.builder-tab-btn {
+  background: transparent;
+  border: none;
+  padding: 12px 18px;
+  color: var(--txt-mut);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+
+.builder-tab-btn:hover {
+  color: var(--txt);
+}
+
+.builder-tab-btn.active {
+  color: var(--txt);
+  border-bottom-color: var(--acc);
+}
+
+.builder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.builder-form .form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.builder-form .form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.builder-form .form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--txt);
+}
+
+.builder-form .form-group label small {
+  font-weight: 400;
+  color: var(--txt-mut);
+}
+
+.builder-form input,
+.builder-form select,
+.builder-form textarea {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--txt);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.builder-form input:focus,
+.builder-form select:focus,
+.builder-form textarea:focus {
+  border-color: var(--acc);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--acc-r), .1);
+}
+
+.builder-form input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.builder-list-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.builder-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.builder-list-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--txt);
+}
+
+.builder-list-head p {
+  margin: 4px 0 0;
+}
+
+.muted {
+  color: var(--txt-mut);
+  font-size: 13px;
+}
+
+.builder-config-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--surface);
+}
+
+.builder-tab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-tab-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.builder-tab-handle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Untergeordneter Block innerhalb einer Builder-Karte — z. B. die
+   Protokoll-Details des Befehlskanals (HTTP/Stdin). */
+.builder-subcard {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+}
+
+.builder-subcard .form-group:last-child {
+  margin-bottom: 0;
+}

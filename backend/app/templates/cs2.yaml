@@ -1,0 +1,186 @@
+# Counter-Strike 2 — Dedicated Server
+#
+# Anders als bei Garry's Mod gibt es hier ein etabliertes Image:
+# joedwards32/cs2 (Spiegel: CM2Walki/CS2) ist die de-facto-Referenz,
+# aktiv gepflegt und mit dokumentierten CS2_*-Variablen. Ein eigenes
+# Startscript waere reine Mehrarbeit.
+#
+# ⚠ Plattenbedarf laut Image-Dokumentation: 60 GB.
+# ⚠ Ohne GSLT-Token laeuft der Server nur im LAN.
+
+name: Counter-Strike 2
+slug: cs2
+description: >-
+  Counter-Strike 2 Dedicated Server. Braucht ein GSLT-Token (App-ID 730),
+  sonst ist der Server nur im LAN erreichbar. Belegt rund 60 GB Plattenplatz.
+category: source
+image: joedwards32/cs2:latest
+beta: true
+
+# Netzwerk
+# RCON liegt auf derselben Portnummer wie das Spiel, nur ueber TCP.
+# Das Panel erreicht ihn ueber den Container-Namen im Docker-Netz —
+# das Host-Publishing dient nur der Diagnose, deshalb auf Localhost.
+routing: udp
+default_port: 27015
+ports:
+  - container: 27015
+    protocol: udp
+    description: Game Port
+  - container: 27015
+    protocol: tcp
+    description: Source-RCON
+    bind: 127.0.0.1
+  - container: 27020
+    protocol: udp
+    description: SourceTV
+
+# Umgebungsvariablen
+environment:
+  SRCDS_TOKEN: ""
+  CS2_SERVERNAME: "NexusPanel CS2"
+  CS2_PORT: "27015"
+  CS2_RCONPW: "nexus-rcon"
+  CS2_PW: ""
+  CS2_MAXPLAYERS: "12"
+  CS2_GAMEALIAS: "competitive"
+  CS2_STARTMAP: "de_dust2"
+  CS2_SERVER_HIBERNATE: "1"
+  CS2_BOT_DIFFICULTY: "2"
+  CS2_BOT_QUOTA: "0"
+  TV_ENABLE: "0"
+  TV_PORT: "27020"
+  CS2_LAN: "0"
+  CS2_CHEATS: "0"
+  STEAMAPPVALIDATE: "0"
+
+# Konfigurierbare Felder im Wizard
+config_fields:
+  # === Allgemein ===
+  - key: CS2_SERVERNAME
+    label: Servername
+    type: text
+    default: "NexusPanel CS2"
+    group: Allgemein
+  - key: CS2_GAMEALIAS
+    label: Spielmodus
+    type: select
+    options: ["competitive", "casual", "wingman", "deathmatch", "custom"]
+    default: "competitive"
+    group: Allgemein
+  - key: CS2_STARTMAP
+    label: Startkarte
+    type: select
+    options:
+      - "de_dust2"
+      - "de_mirage"
+      - "de_inferno"
+      - "de_nuke"
+      - "de_overpass"
+      - "de_ancient"
+      - "de_anubis"
+      - "de_vertigo"
+    default: "de_dust2"
+    group: Allgemein
+  - key: CS2_MAXPLAYERS
+    label: Max. Spieler
+    type: number
+    default: 12
+    group: Allgemein
+  - key: CS2_PW
+    label: Beitrittspasswort (leer = offen)
+    type: text
+    default: ""
+    group: Allgemein
+
+  # === Bots ===
+  - key: CS2_BOT_QUOTA
+    label: Anzahl Bots (0 = keine)
+    type: number
+    default: 0
+    group: Bots
+  - key: CS2_BOT_DIFFICULTY
+    label: Bot-Schwierigkeit (0 = einfach bis 3 = Experte)
+    type: select
+    options: ["0", "1", "2", "3"]
+    default: "2"
+    group: Bots
+
+  # === Steam ===
+  - key: SRCDS_TOKEN
+    label: GSLT-Token — erstellen mit App-ID 730 unter steamcommunity.com/dev/managegameservers
+    type: text
+    default: ""
+    group: Steam
+
+  # === Erweitert ===
+  - key: CS2_SERVER_HIBERNATE
+    label: Ruhezustand ohne Spieler (spart CPU)
+    type: select
+    options: ["0", "1"]
+    default: "1"
+    group: Erweitert
+  # Das Image kennt TV_ENABLE/TV_PORT (ohne CS2_-Präfix, siehe entry.sh) — mit dem
+  # früheren Namen CS2_TV_ENABLE blieb das Feld ohne Wirkung.
+  - key: TV_ENABLE
+    label: SourceTV aktivieren
+    type: select
+    options: ["0", "1"]
+    default: "0"
+    group: Erweitert
+
+  # === Verwaltung ===
+  - key: CS2_RCONPW
+    label: RCON-Passwort
+    type: text
+    default: "nexus-rcon"
+    group: Verwaltung
+
+# Persistente Daten
+volumes:
+  - container: /home/steam/cs2-dedicated
+    description: Server-Daten (Installation, Konfiguration, Karten)
+
+files:
+  root: /home/steam/cs2-dedicated/game/csgo
+
+# Spielerliste
+# Wie bei Garry's Mod bewusst nicht an der Spaltenzahl festgemacht:
+# CS2 hat das status-Format gegenueber CS:GO geaendert.
+#
+# ⚠ Am Live-Server noch nicht verifiziert (Stand 2026-07-26).
+player_list:
+  method: rcon
+  command: "status"
+  parse_regex: '^#.*?"([^"]+)"'
+
+# RCON
+rcon:
+  protocol: source
+  port: 27015
+  password_env: CS2_RCONPW
+  list_command: "status"
+  parse_regex: '^#.*?"([^"]+)"'
+  # Wie bei Garry's Mod: "quit" beendet den Server sofort, statt auf das
+  # Stopp-Signal zu vertrauen. Bei CS2 nicht nachgemessen (71 GB Download).
+  stop_command: "quit"
+
+console:
+  attach: true
+  autocomplete:
+    - "status"
+    - "say"
+    - "changelevel"
+    - "map"
+    - "mp_restartgame 1"
+    - "mp_warmup_end"
+    - "bot_add"
+    - "bot_kick"
+    - "kickid"
+    - "banid"
+    - "sv_password"
+    - "exec"
+    - "quit"
+
+mods:
+  enabled: false

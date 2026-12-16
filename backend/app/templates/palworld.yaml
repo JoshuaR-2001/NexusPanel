@@ -1,0 +1,90 @@
+name: Palworld
+slug: palworld
+image: thijsvanloef/palworld-server-docker:latest
+description: Palworld Dedicated Server
+beta: false
+
+routing: udp
+default_port: 8211
+ports:
+  # Der Host-Port kommt aus 25565–30000. Der Server lauscht im Container auf
+  # derselben Nummer (Image-Variablen PORT und QUERY_PORT), damit Steam-Abfrage
+  # und Community-Liste den erreichbaren Port nennen; bei „Neu erstellen“
+  # schreibt das Panel PORT als PublicPort in die INI (api/palworld.py).
+  - container: 8211
+    protocol: udp
+    description: Game Port
+    match_host_env: PORT
+  - container: 27015
+    protocol: udp
+    description: Query Port
+    match_host_env: QUERY_PORT
+
+environment:
+  PUID: "1000"
+  PGID: "1000"
+  PORT: "8211"
+  PLAYERS: "16"
+  MULTITHREADING: "true"
+  COMMUNITY: "false"
+  SERVER_NAME: "NexusPanel Palworld"
+  SERVER_PASSWORD: ""
+  ADMIN_PASSWORD: "nexus-admin"
+  RCON_ENABLED: "true"
+  RCON_PORT: "25575"
+  RCON_PASSWORD: "nexus-rcon"
+
+config_fields:
+  - key: PLAYERS
+    label: Max. Spieler
+    type: number
+    default: 16
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Palworld"
+  - key: COMMUNITY
+    label: Community-Server (öffentliche Serverliste)
+    type: select
+    default: "false"
+    options:
+      - "true"
+      - "false"
+  - key: SERVER_PASSWORD
+    label: Server-Passwort
+    type: text
+    default: ""
+  - key: ADMIN_PASSWORD
+    label: Admin-Passwort
+    type: text
+    default: "nexus-admin"
+
+volumes:
+  - container: /palworld
+    description: Server-Daten
+
+player_list:
+  method: rcon
+  command: "ShowPlayers"
+  format: palworld_csv
+
+rcon:
+  port: 25575
+  password_env: ADMIN_PASSWORD
+  list_command: "ShowPlayers"
+  list_format: palworld_csv
+
+console:
+  attach: true
+  autocomplete:
+    - "Shutdown"
+    - "DoExit"
+    - "Broadcast"
+    - "KickPlayer"
+    - "BanPlayer"
+    - "ShowPlayers"
+    - "Info"
+    - "Save"
+
+mods:
+  enabled: false

@@ -1,0 +1,267 @@
+/* Discord-Bereich der Org-Einstellungen.
+   Nur Design-Tokens, keine Hex-Hardcodes (Vorgabe „Ember Ops Console"). */
+
+.discord-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.discord-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.discord-hint {
+  color: var(--txt-mut);
+  font-size: var(--t-xl);
+  line-height: 1.6;
+  margin: 8px 0 16px;
+}
+
+.discord-hint-small {
+  font-size: var(--t-base);
+  margin: 12px 0 0;
+}
+
+.discord-hint code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 1px 5px;
+}
+
+.discord-empty {
+  color: var(--txt-mut);
+  font-size: var(--t-xl);
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  padding: 16px;
+  line-height: 1.6;
+}
+
+/* ----- Eine Guild-Bindung ----- */
+
+.discord-guild {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.discord-guild-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  flex-wrap: wrap;
+}
+
+.discord-guild-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-full);
+  flex: 0 0 auto;
+  object-fit: cover;
+}
+
+.discord-guild-icon-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--discord);
+  color: #fff;
+  font-family: var(--display);
+  font-size: var(--t-3xl);
+}
+
+.discord-guild-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.discord-guild-sub {
+  color: var(--txt-mut);
+  font-size: var(--t-base);
+}
+
+.discord-guild-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.discord-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+  cursor: pointer;
+  user-select: none;
+}
+
+.discord-toggle input {
+  accent-color: var(--discord);
+  cursor: pointer;
+}
+
+/* ----- Fehlerhinweis ----- */
+
+.discord-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 14px 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-0);
+  border: 1px solid var(--err, var(--line));
+  color: var(--err, var(--txt));
+  font-size: var(--t-base);
+  line-height: 1.5;
+}
+
+.discord-error svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+/* ----- Mapping-Editor ----- */
+
+.discord-mapping {
+  border-top: 1px solid var(--line);
+  padding: 14px;
+  background: var(--bg-0);
+}
+
+/* Breite Tabelle scrollt in ihrem eigenen Container, damit die Seite nie
+   horizontal scrollt. */
+.discord-table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.discord-table thead th {
+  text-align: left;
+  font-size: var(--t-base);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--txt-mut);
+  font-weight: 600;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.discord-table tbody td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.discord-table select {
+  width: 100%;
+  min-width: 170px;
+}
+
+.discord-table-empty {
+  color: var(--txt-mut);
+  font-size: var(--t-xl);
+  text-align: center;
+  padding: 18px 8px;
+}
+
+.discord-row-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* ----- Mitglieder-Übernahme ----- */
+
+.discord-import-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.discord-import-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 96px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.discord-import-stats strong {
+  font-family: var(--display);
+  font-size: var(--t-3xl);
+  line-height: 1.1;
+}
+
+.discord-import-stats span {
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+}
+
+/* Kandidatenliste kann lang werden — eigener Scroll-Container, damit die
+   Seite nie horizontal oder endlos vertikal wächst. */
+.discord-table-wrap {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.discord-table-wrap .discord-table {
+  display: table;
+  overflow: visible;
+}
+
+.discord-table-wrap thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.discord-mapping-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* Ladeanzeige am Sync-Knopf */
+.spin {
+  animation: discord-spin 0.9s linear infinite;
+}
+
+@keyframes discord-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

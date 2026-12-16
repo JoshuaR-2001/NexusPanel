@@ -1,0 +1,23 @@
+[project]
+name = "nexuspanel-backend"
+version = "0.1.0"
+description = "NexusPanel — Self-hosted Game Server Management"
+requires-python = ">=3.11"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Die App hält eine globale Async-Engine — alle Tests in einer Event-Loop.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]

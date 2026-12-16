@@ -1,0 +1,27 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy[asyncio]==2.0.36
+pymysql==1.1.1
+cryptography==44.0.0
+alembic==1.14.1
+pydantic[email]==2.10.4
+pydantic-settings==2.7.1
+# D3: python-jose durch PyJWT abgelöst — jose ist seit 2023 kaum noch
+# gewartet (letzte Release 3.3.0 aus Juni 2022), hat mehrere CVEs
+# (algorithm confusion) offen, während PyJWT aktiv gepflegt wird.
+# passlib ebenfalls entfernt: die letzte Release ist von 2020, das Projekt
+# gilt als "unmaintained". bcrypt direkt reicht — Hash-Format ($2b$…) ist
+# kompatibel, alte Hashes bleiben lesbar.
+PyJWT==2.10.1
+bcrypt==4.2.1
+python-multipart==0.0.20
+httpx==0.28.1
+docker==7.1.0
+websockets==14.1
+aiomysql==0.2.0
+pyyaml==6.0.2
+croniter==3.0.3
+weasyprint==63.1
+# QR-Codes für die 2FA-Einrichtung. Reines Python, keine Unterabhängigkeiten
+# und keine Systembibliotheken — deshalb segno statt qrcode/Pillow.
+segno==1.6.1

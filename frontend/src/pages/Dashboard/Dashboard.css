@@ -1,0 +1,309 @@
+/* === Modernes Dashboard Design === */
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Page Header */
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin-bottom: 4px;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.page-header p {
+  color: var(--txt-mut);
+  font-size: 14px;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* Stat Card */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(140deg, rgba(var(--acc-r), .26), rgba(var(--acc-r), .08));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-card:hover::before {
+  transform: scaleX(1);
+}
+
+.stat-card:hover {
+  box-shadow: none, 0 0 24px rgba(var(--acc-r), .25);
+  border-color: rgba(var(--acc-r), .35);
+  transform: translateY(-4px);
+}
+
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(140deg, rgba(var(--acc-r), .26), rgba(var(--acc-r), .08));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--acc-hi);
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(var(--acc-r), .20);
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-value {
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--txt-mut);
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: var(--txt-mut);
+  opacity: 0.8;
+}
+
+/* Section */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.section-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+/* Server List */
+.server-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.server-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--txt);
+  transition: all 0.2s;
+}
+
+.server-card:last-child {
+  border-bottom: none;
+}
+
+.server-card:hover {
+  background: rgba(var(--acc-r), .12);
+  box-shadow: inset 3px 0 0 var(--acc);
+}
+
+/* Status */
+.server-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.server-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.server-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--txt);
+  letter-spacing: -0.2px;
+}
+
+.server-meta {
+  font-size: 13px;
+  color: var(--txt-mut);
+}
+
+.server-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .34);
+  color: var(--txt);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+}
+
+.server-card:hover .server-badge {
+  color: var(--acc);
+  background: rgba(var(--acc-r), .12);
+  box-shadow: 0 0 8px rgba(var(--acc-r), .35);
+}
+
+.server-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* `.icon-btn` ist eine globale Utility aus index.css und wird hier bewusst
+   NICHT neu definiert — eine Dublette im Seiten-CSS landet im Bundle hinter
+   Shell.css und überschreibt dort `display` und Größe fremder Knöpfe. */
+
+.icon-btn:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+  background: rgba(var(--acc-r), .12);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(var(--acc-r), .20);
+}
+
+.icon-btn:active {
+  transform: translateY(0);
+}
+
+/* Empty State */
+.empty-state {
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--txt);
+  animation: fadeIn 0.5s ease;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-0) 100%);
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+}
+
+.empty-state > svg {
+  width: 64px;
+  height: 64px;
+  color: var(--acc);
+  opacity: 0.8;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 4px 12px rgba(var(--acc-r), .20));
+}
+
+.empty-state h3 {
+  margin: 8px 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--txt);
+}
+
+.empty-state p {
+  font-size: 14px;
+  color: var(--txt-mut);
+  max-width: 400px;
+  margin: 0 auto 20px;
+}
+
+/* Mobile Styles */
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 0 12px;
+  }
+
+  .page-header h1 {
+    font-size: 20px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .section {
+    border-radius: 12px;
+  }
+
+  .section-header {
+    padding: 14px 16px;
+  }
+
+  .server-card {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .server-name {
+    font-size: 14px;
+  }
+
+  .server-badge {
+    display: none;
+  }
+}

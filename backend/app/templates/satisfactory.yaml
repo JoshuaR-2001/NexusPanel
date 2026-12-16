@@ -1,0 +1,69 @@
+name: Satisfactory
+slug: satisfactory
+image: wolveix/satisfactory-server:latest
+description: Satisfactory Dedicated Server
+beta: false
+
+routing: udp
+default_port: 7777
+# Seit Satisfactory 1.0 nutzt der Dedicated Server Port 7777 auf UDP und TCP.
+# Die alten Beacon-/Query-Ports (15000/15777) sind entfallen.
+# Seit Satisfactory 1.1 ist zusaetzlich Reliable Messaging ueber TCP 8888
+# verpflichtend. Der Client verbindet sich auf den im Server konfigurierten
+# ExternalReliablePort, und fuer 7777/udp + 7777/tcp kennt der Server nur
+# eine Nummer. Host-Ports kommen aus 25565-30000, deshalb folgen die
+# Container-Ports dem Host-Port (match_host_env). run.sh des Images:
+#   -Port="$SERVERGAMEPORT" -ReliablePort="$SERVERMESSAGINGPORT"
+#   -ExternalReliablePort="$SERVERMESSAGINGPORT"
+# allocate_ports gibt 7777/udp und 7777/tcp dieselbe Host-Nummer.
+ports:
+  - container: 7777
+    protocol: udp
+    description: Game Port
+    match_host_env: SERVERGAMEPORT
+  - container: 7777
+    protocol: tcp
+    description: Game Port (API)
+    match_host_env: SERVERGAMEPORT
+  - container: 8888
+    protocol: tcp
+    description: Reliable Messaging (Satisfactory 1.1+)
+    match_host_env: SERVERMESSAGINGPORT
+
+environment:
+  MAXPLAYERS: "4"
+  PGID: "1000"
+  PUID: "1000"
+  STEAMBETA: "false"
+
+config_fields:
+  - key: MAXPLAYERS
+    label: Max. Spieler
+    type: number
+    default: 4
+  - key: STEAMBETA
+    label: Beta-Branch
+    type: select
+    options: ["false", "true"]
+    default: "false"
+
+volumes:
+  - container: /config
+    description: Server-Konfiguration
+
+player_list:
+  method: log_parse
+  # Join via "Login request"-Zeile (enthält Name UND Steam-RepData als
+  # Identifier); Leave via "UNetConnection::Close" (enthält nur RepData —
+  # deshalb laeuft das Matching ueber die Named Group "id").
+  pattern: 'Login request: .*\?Name=(?P<name>[^?]+?) userId:.*RepData=\[(?P<id>[0-9A-F]+)\]'
+  leave_pattern: 'UNetConnection::Close:.*RepData=\[(?P<id>[0-9A-F]+)\]'
+  # Satisfactory flutet das Log mit Verbindungszeilen — mit dem Default-Tail
+  # (500) rutschen Joins nach wenigen Minuten aus dem Fenster.
+  tail: 5000
+
+console:
+  attach: false
+
+mods:
+  enabled: false

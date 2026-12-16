@@ -1,0 +1,68 @@
+# Secrets / Env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Backups von Config- und Code-Dateien (siehe CLAUDE.md §5)
+*.bak.*
+*.bak
+
+# Backend
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.egg-info/
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+backend/tests/nexuspanel_test.db
+backend/tests/*.db
+backend/.mypy_cache/
+backend/.ruff_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# Docker / Runtime
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Backup-Payloads (K4/Backup-Feature schreibt hier hin)
+/home/backups/
+
+# Laufzeitdaten der Spielserver (49 GB) — gehoeren nie in die Versionierung
+volumes/
+
+# Generierte graphify-Visualisierung (~27 MB, siehe nexuspanel.md)
+graphify-out/
+
+# Backup-Archiv (§5: .bak älter als 3 werden hierher verschoben)
+.archiv/
+
+# Lokaler Tool-State (Claude/Superpowers/claude-flow) — keine Versionskontrolle
+.claude-flow/
+.superpowers/
+
+# Python-Bytecode überall (auch wg/)
+__pycache__/
+.pytest_cache/

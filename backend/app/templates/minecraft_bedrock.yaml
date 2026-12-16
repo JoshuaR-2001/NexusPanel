@@ -1,0 +1,188 @@
+# Minecraft Bedrock — Dedicated Server
+#
+# Gegenstueck zu minecraft_java. Gleiches Image-Oekosystem (itzg), aber
+# technisch deutlich anders: Bedrock hat KEIN RCON.
+#
+# Dieses Template ist der erste Nutzer des stdin-Adapters unter den
+# mitgelieferten Templates. Befehle gehen direkt in die Standardeingabe
+# des laufenden Serverprozesses, die Antwort wird aus den neu
+# hinzugekommenen Logzeilen gelesen.
+#
+# ⚠ build_container_config setzt stdin_open NUR fuer protocol: stdin.
+# Ein bestehender Server, der auf dieses Protokoll umgestellt wird,
+# braucht ein RECREATE — ein Neustart genuegt nicht.
+
+name: Minecraft Bedrock
+slug: minecraft_bedrock
+description: >-
+  Minecraft Bedrock Edition Server (Windows, Konsole, Mobile). Kein RCON —
+  die Konsole laeuft ueber die Standardeingabe des Serverprozesses.
+category: minecraft
+image: itzg/minecraft-bedrock-server:latest
+beta: true
+
+# Netzwerk
+routing: udp
+default_port: 19132
+ports:
+  - container: 19132
+    protocol: udp
+    description: Game Port (IPv4)
+
+# Umgebungsvariablen
+environment:
+  EULA: "TRUE"
+  SERVER_NAME: "NexusPanel Bedrock"
+  VERSION: "LATEST"
+  GAMEMODE: "survival"
+  DIFFICULTY: "normal"
+  LEVEL_NAME: "Bedrock level"
+  LEVEL_SEED: ""
+  MAX_PLAYERS: "10"
+  ALLOW_CHEATS: "false"
+  ONLINE_MODE: "true"
+  WHITE_LIST: "false"
+  VIEW_DISTANCE: "10"
+  TICK_DISTANCE: "4"
+  SERVER_PORT: "19132"
+  DEFAULT_PLAYER_PERMISSION_LEVEL: "member"
+  TZ: "Europe/Berlin"
+
+# Konfigurierbare Felder im Wizard
+config_fields:
+  # === Allgemein ===
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Bedrock"
+    group: Allgemein
+  - key: VERSION
+    label: Server-Version
+    type: text
+    default: "LATEST"
+    group: Allgemein
+  - key: GAMEMODE
+    label: Spielmodus
+    type: select
+    options: ["survival", "creative", "adventure"]
+    default: "survival"
+    group: Allgemein
+  - key: DIFFICULTY
+    label: Schwierigkeit
+    type: select
+    options: ["peaceful", "easy", "normal", "hard"]
+    default: "normal"
+    group: Allgemein
+  - key: MAX_PLAYERS
+    label: Max. Spieler
+    type: number
+    default: 10
+    group: Allgemein
+
+  # === Spielwelt ===
+  - key: LEVEL_NAME
+    label: Weltname
+    type: text
+    default: "Bedrock level"
+    group: Spielwelt
+  - key: LEVEL_SEED
+    label: Welt-Seed (leer = zufaellig)
+    type: text
+    default: ""
+    group: Spielwelt
+  - key: ALLOW_CHEATS
+    label: Cheats erlauben
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Spielwelt
+
+  # === Leistung ===
+  - key: VIEW_DISTANCE
+    label: Sichtweite in Chunks
+    type: number
+    default: 10
+    group: Leistung
+  - key: TICK_DISTANCE
+    label: Simulationsradius in Chunks (4-12)
+    type: number
+    default: 4
+    group: Leistung
+
+  # === Zugang ===
+  # ONLINE_MODE false erlaubt Clients ohne Xbox-Live-Anmeldung. Das ist
+  # bei Bedrock der uebliche Weg fuer Konsolen ueber Drittanbieter-DNS,
+  # macht den Server aber fuer jeden beitretbar.
+  - key: ONLINE_MODE
+    label: Xbox-Live-Authentifizierung verlangen
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Zugang
+  - key: WHITE_LIST
+    label: Whitelist aktivieren
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Zugang
+  - key: DEFAULT_PLAYER_PERMISSION_LEVEL
+    label: Standard-Berechtigung neuer Spieler
+    type: select
+    options: ["visitor", "member", "operator"]
+    default: "member"
+    group: Zugang
+
+# Persistente Daten
+volumes:
+  - container: /data
+    description: Welten, Konfiguration, Whitelist
+
+files:
+  root: /data
+
+# Spielerliste
+# Bedrock protokolliert Beitritt und Verlassen jeweils MIT Namen —
+# anders als Valheim ist die stateful Verrechnung hier also moeglich
+# und die Liste zeigt den tatsaechlichen Ist-Zustand.
+#   Player connected: Alice, xuid: 2535000000000000
+#   Player disconnected: Alice, xuid: 2535000000000000
+player_list:
+  method: log_parse
+  pattern: 'Player connected: (?P<name>.+?), xuid:'
+  leave_pattern: 'Player disconnected: (?P<name>.+?), xuid:'
+  tail: 2000
+
+# Befehlskanal: kein RCON, Eingabe direkt in den Serverprozess.
+# Kein Passwort noetig — is_configured ist fuer stdin protokollbewusst
+# und verlangt keins (seit 2026-07-25).
+rcon:
+  protocol: stdin
+  stdin:
+    read_logs: true
+    wait_seconds: 1.0
+    tail: 40
+
+console:
+  attach: true
+  autocomplete:
+    - "list"
+    - "say"
+    - "kick"
+    - "op"
+    - "deop"
+    - "whitelist add"
+    - "whitelist remove"
+    - "whitelist on"
+    - "whitelist off"
+    - "gamemode"
+    - "difficulty"
+    - "time set"
+    - "weather"
+    - "tp"
+    - "give"
+    - "save hold"
+    - "save resume"
+    - "stop"
+
+mods:
+  enabled: false

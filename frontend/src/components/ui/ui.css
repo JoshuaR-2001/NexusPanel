@@ -1,0 +1,302 @@
+/* ============================================================
+   Bausteine des Deep-Console-Baukastens.
+   Nur Tokens aus index.css, keine Hex-Werte.
+   ============================================================ */
+
+/* === Selbstbestätigender Knopf — Regel 1 === */
+.act__icon {
+  display: inline-grid;
+  place-items: center;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.act--running .act__icon { animation: spin .7s linear infinite; }
+.act--success .act__icon { animation: pop .38s var(--ease-spring); color: var(--ok); }
+.act--error .act__icon { animation: shake .4s var(--ease-out); color: var(--err); }
+.act--success { border-color: rgba(74, 222, 128, .3); }
+.act--error { border-color: rgba(251, 113, 133, .38); }
+
+/* === Statusbalken ===
+   5 px, abgerundet, mit Verlauf und Schein. Farbwechsel interpoliert über
+   --dur-4 (Regel 2) — ein Server, der auf Rot geht, fällt beim Überfliegen auf. */
+.bar {
+  width: 5px;
+  height: 22px;
+  border-radius: var(--r-full);
+  flex: none;
+  transition: background var(--dur-4) var(--ease-out), box-shadow var(--dur-4) var(--ease-out);
+}
+.bar.ok { background: linear-gradient(var(--ok), var(--ok-2)); box-shadow: 0 0 10px rgba(74, 222, 128, .42); }
+.bar.err { background: linear-gradient(var(--err), var(--err-2)); box-shadow: 0 0 10px rgba(251, 113, 133, .5); }
+.bar.warn { background: linear-gradient(var(--warn), var(--warn-2)); box-shadow: 0 0 10px rgba(251, 191, 36, .45); }
+.bar.info { background: linear-gradient(var(--info), var(--info-2)); box-shadow: 0 0 10px rgba(56, 189, 248, .45); }
+.bar.off { background: var(--off); box-shadow: none; }
+.bar.acc { background: linear-gradient(var(--acc), var(--acc-dim)); box-shadow: 0 0 10px rgba(var(--acc-r), .45); }
+.bar.tall { height: 30px; width: 6px; }
+.bar.short { height: 15px; }
+
+/* === Zeile in Listen (Server, Orgs, Templates, …) === */
+.srow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: none;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  transition: background var(--dur-2) var(--ease-out),
+              border-color var(--dur-2) var(--ease-out),
+              transform var(--dur-2) var(--ease-out);
+}
+.srow:hover { background: var(--surface-hi); transform: translateX(2px); }
+.srow.on {
+  background: var(--surface-hi);
+  border-color: rgba(var(--acc-r), .28);
+  box-shadow: inset 2px 0 0 var(--acc);
+}
+.srow .nm {
+  flex: 1;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srow .mv { font-family: var(--mono); font-size: var(--t-xs); color: var(--txt-dim); }
+.srow.dead { opacity: .55; }
+
+/* Optimistische Zustände (Regel 3) */
+.srow.is-starting { border-color: rgba(251, 191, 36, .28); }
+.srow.is-ok { border-color: rgba(74, 222, 128, .3); background: linear-gradient(90deg, rgba(74, 222, 128, .09), var(--surface)); }
+.srow.is-err { border-color: rgba(251, 113, 133, .38); background: linear-gradient(90deg, rgba(251, 113, 133, .11), var(--surface)); }
+
+/* === Kennzahl === */
+.stat-tile__v {
+  font-family: var(--display);
+  font-size: var(--t-6xl);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  margin-top: 4px;
+}
+.stat-tile__v.mono { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+.stat-tile__d { font-size: var(--t-sm); color: var(--txt-dim); margin-top: 2px; }
+
+/* === Meldungen === */
+#toasts {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-hi);
+  border-left: 3px solid var(--acc);
+  border-radius: var(--r-lg);
+  padding: 10px 14px;
+  font-size: var(--t-lg);
+  box-shadow: var(--shadow-pop);
+  animation: toastIn var(--dur-3) var(--ease-spring);
+  max-width: min(420px, 90vw);
+}
+.toast.ok { border-left-color: var(--ok); }
+.toast.err { border-left-color: var(--err); }
+.toast.out {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.toast__icon { flex: none; display: inline-grid; place-items: center; }
+.toast.ok .toast__icon { color: var(--ok); }
+.toast.err .toast__icon { color: var(--err); }
+.toast.info .toast__icon { color: var(--acc-hi); }
+
+@media (max-width: 900px) {
+  /* Über der unteren Rail, sonst verdeckt sie die Meldung. */
+  #toasts { right: 12px; left: 12px; bottom: 70px; align-items: stretch; }
+}
+
+/* === Befehlspalette === */
+.pal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  background: rgba(5, 4, 12, .62);
+  backdrop-filter: blur(3px);
+  animation: fadeIn var(--dur-2) var(--ease-out);
+}
+.pal {
+  width: min(540px, 90vw);
+  background: var(--bg-2);
+  border: 1px solid rgba(var(--acc-r), .3);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  animation: palIn var(--dur-3) var(--ease-spring);
+}
+.pal input {
+  width: 100%;
+  padding: 13px 16px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  font-size: var(--t-3xl);
+}
+.pal input:focus { box-shadow: none; border-color: var(--line); }
+.pal .res { max-height: 290px; overflow-y: auto; padding: 6px; }
+.pal .r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  font-size: var(--t-xl);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+}
+.pal .r:hover,
+.pal .r.on { background: var(--surface-hi); }
+.pal .r .k { margin-left: auto; font-family: var(--mono); font-size: var(--t-xs); color: var(--txt-dim); }
+
+/* === Menü, das aus seinem Auslöser wächst (Regel 4) === */
+.menu {
+  position: absolute;
+  z-index: 120;
+  min-width: 200px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-hi);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
+  padding: 5px;
+  transform-origin: var(--menu-origin, top left);
+  animation: menuIn var(--dur-2) var(--ease-spring);
+}
+@keyframes menuIn {
+  from { opacity: 0; transform: scale(.94) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--r-md);
+  color: var(--txt);
+  font-size: var(--t-xl);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.menu__item:hover,
+.menu__item.on { background: var(--surface-hi); }
+.menu__item.danger { color: var(--err); }
+.menu__sep { height: 1px; background: var(--line); margin: 5px 0; }
+
+/* ---------- Toast ----------
+   Kurzmeldungen unten rechts. Fährt von rechts ein, Standzeit 6 s
+   (LIFETIME_MS in Toast.tsx). Nur Tokens, keine Hex-Werte. */
+
+.toast-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 340px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--acc);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-pop);
+  animation: toast-in 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.toast--clickable {
+  cursor: pointer;
+}
+
+.toast--clickable:hover {
+  border-left-color: var(--acc-hi);
+  background: var(--bg-1);
+}
+
+.toast__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast__title {
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  color: var(--txt);
+  margin-bottom: 2px;
+}
+
+.toast__msg {
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+  overflow-wrap: anywhere;
+}
+
+.toast__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--txt-dim);
+  cursor: pointer;
+}
+
+.toast__close:hover {
+  background: var(--surface-hi);
+  color: var(--txt);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(26px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

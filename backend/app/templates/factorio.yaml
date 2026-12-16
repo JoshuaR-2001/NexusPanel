@@ -1,0 +1,91 @@
+name: Factorio
+slug: factorio
+image: factoriotools/factorio:stable
+description: Factorio Dedicated Server
+beta: false
+
+routing: udp
+default_port: 34197
+ports:
+  - container: 34197
+    protocol: udp
+    description: Game Port
+    # Für die öffentliche Serverliste ermittelt Factorio seinen Port selbst.
+    # Der Host-Port kommt aus 25565–30000; der Server lauscht im Container auf
+    # derselben Nummer (Image-Variable PORT), sonst steht 34197 in der Liste.
+    match_host_env: PORT
+  - container: 27015
+    protocol: tcp
+    description: RCON
+    # Nur lokal erreichbar — das Panel spricht RCON über das interne
+    # Docker-Netz an; öffentlich braucht der Port nicht offen zu sein.
+    bind: 127.0.0.1
+
+environment:
+  SAVE_NAME: "nexus-save"
+  GENERATE_NEW_SAVE: "true"
+
+config_fields:
+  - key: SAVE_NAME
+    label: Savegame-Name
+    type: text
+    default: "nexus-save"
+    group: Allgemein
+  # Space Age (DLC): schaltet die Mods space-age, quality und elevated-rails.
+  # Aktiviert können nur Spieler beitreten, die das DLC besitzen. Ein Wechsel
+  # macht bestehende Savegames unbrauchbar — der Save muss neu erzeugt werden.
+  - key: DLC_SPACE_AGE
+    label: Space Age DLC (Save-Wechsel nötig!)
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Allgemein
+  - key: UPDATE_MODS_ON_START
+    label: Mods beim Start aktualisieren
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Allgemein
+
+volumes:
+  - container: /factorio
+    description: Server-Daten
+
+files:
+  root: /factorio
+
+# Das Image liest sein RCON-Passwort ausschließlich aus /factorio/config/rconpw
+# (und erzeugt sonst selbst eines); eine Umgebungsvariable kennt es nicht. Das
+# Panel kennt nur RCON_PASSWORD aus der Server-Konfiguration — ohne diesen
+# Vorspann scheiterten Konsole und Spielerliste immer an der Anmeldung.
+command_template: |
+  mkdir -p /factorio/config
+  if [ -n "${RCON_PASSWORD:-}" ]; then printf '%s' "$RCON_PASSWORD" > /factorio/config/rconpw; fi
+  exec /docker-entrypoint.sh
+
+player_list:
+  method: rcon
+  command: "/players online"
+  parse_regex: '  (.+) \(online\)'
+
+rcon:
+  port: 27015
+  password_env: RCON_PASSWORD
+
+console:
+  attach: true
+  autocomplete:
+    - "/players"
+    - "/kick"
+    - "/ban"
+    - "/unban"
+    - "/save"
+    - "/quit"
+    - "/admins"
+    - "/promote"
+    - "/demote"
+    - "/purge"
+    - "/evolution"
+
+mods:
+  enabled: false

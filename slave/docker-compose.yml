@@ -1,0 +1,85 @@
+# NexusPanel — Slave-Node. Kein Panel, keine Datenbank: nur das, was der Master
+# braucht, um hier Spielserver zu betreiben. Wird von install.sh nach
+# /opt/nexus-slave kopiert und über die Datei .env (aus der <name>.conf
+# erzeugt) parametrisiert.
+services:
+  # Docker-API für den Master — AUSSCHLIESSLICH auf der WireGuard-Adresse.
+  # Gleiches Rechteprofil wie am Master, zusätzlich VOLUMES (Umzug/Aufräumen).
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest@sha256:1f3a6f303320723d199d2316a3e82b2e2685d86c275d5e3deeaf182573b47476
+    container_name: nexus-slave-socket-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      NETWORKS: 1
+      VOLUMES: 1
+      EXEC: 1
+      EVENTS: 1
+      PING: 1
+      POST: 1
+      INFO: 1
+    ports:
+      # Ohne gesetzte WG-Adresse startet der Dienst nicht — nie an 0.0.0.0.
+      - "${NEXUS_WG_IP:?NEXUS_WG_IP fehlt}:${NEXUS_DOCKER_PORT:-2375}:2375"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - control
+
+  # Minecraft-Routing nach Hostname für die Server auf diesem Node.
+  mc-router:
+    image: itzg/mc-router:latest@sha256:14a9eedcce5955ade0ef0e4c954b45ecdbff55aac1564e484d59d0836b05c5d1
+    container_name: nexus-slave-mc-router
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    ports:
+      - "25565:25565"
+    environment:
+      IN_DOCKER: "true"
+      DOCKER_HOST: tcp://docker-socket-proxy:2375
+    depends_on:
+      docker-socket-proxy:
+        condition: service_started
+        # mc-router gibt die Docker-Überwachung nach einem Verbindungsfehler auf —
+        # deshalb mit dem Proxy neu starten.
+        restart: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - control
+      - games
+
+networks:
+  control:
+  # Spiele-Netz: von install.sh mit dem Subnetz aus der .conf angelegt; der
+  # Master erreicht die Container darin über den Tunnel (RCON).
+  games:
+    name: ${NEXUS_NETWORK:?NEXUS_NETWORK fehlt}
+    external: true

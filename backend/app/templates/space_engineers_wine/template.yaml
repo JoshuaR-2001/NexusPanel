@@ -1,0 +1,105 @@
+# ═══════════════════════════════════════════════════════════════════
+#  Space Engineers 1 — Dedicated Server, Ausweich-Variante (Wine 9)
+# ═══════════════════════════════════════════════════════════════════
+#
+#  Die frühere Standard-Variante: Image devidian/spaceengineers (Wine 9 auf
+#  Debian 12), direkt aus der Registry, kein lokaler Image-Bau nötig.
+#  Braucht für dieselbe Welt deutlich mehr CPU als das Standard-Template
+#  space_engineers (Proton-Wine 11 + fsync). Gedacht als Rückweg, falls ein
+#  Spiel-Update unter Proton nicht läuft, oder für Nodes ohne gebautes Image.
+#
+#  Einschränkung: Unter Wine 9 reagiert der Server auch auf das weitergereichte
+#  Stopp-Signal nicht (gemessen 30.11.2026) — ein Stopp endet nach 30 s ohne
+#  abschließendes Speichern. Vor dem Stoppen einen Autosave abwarten.
+#
+#  Wechsel eines Servers zwischen den Varianten: Template des Servers
+#  umstellen und "Neu erstellen" — Welt und Config bleiben im Volume
+#  (siehe docs/TEMPLATES.md, Abschnitt Space Engineers).
+#
+#  Startscript und Default-Config sind Kopien aus space_engineers/ und
+#  müssen identisch bleiben (tests/test_se_templates.py).
+#
+# ═══════════════════════════════════════════════════════════════════
+
+name: Space Engineers (Wine 9)
+slug: space_engineers_wine
+description: Space Engineers 1 Dedicated Server, Ausweich-Variante mit Wine 9 (mehr CPU-Last als das Standard-Template)
+image: devidian/spaceengineers:latest
+beta: true
+
+
+# ── Start ──────────────────────────────────────────────────────────
+# Ersetzt das Image-Entrypoint. Das Script seedet beim ersten Start eine
+# Default-Config, lädt danach automatisch den neuesten Save und
+# synchronisiert Einstellungen/Mods/Admins in die Welt-Config.
+command_file: scripts/start.sh
+
+
+# ── Netzwerk ───────────────────────────────────────────────────────
+routing: udp
+default_port: 27016
+ports:
+  - container: 27016
+    protocol: udp
+    description: Game Port
+    # Wie im Standard-Template: zweiter SE-Server auf demselben Node lauscht
+    # im Container auf seinem Host-Port (siehe space_engineers/template.yaml).
+    match_host_env: SE_PORT
+
+
+# ── Container-Umgebung ─────────────────────────────────────────────
+environment:
+  INSTANCE_NAME: "NexusSE"
+  SERVER_NAME: "NexusPanel Space Engineers"
+  WINEDEBUG: "-all"
+
+
+# ── Felder im Erstell-Assistenten ──────────────────────────────────
+config_fields:
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Space Engineers"
+    group: Allgemein
+  - key: INSTANCE_NAME
+    label: Instanz-Name (nur Buchstaben/Zahlen/-/_)
+    type: text
+    default: "NexusSE"
+    group: Allgemein
+
+
+# ── Persistente Daten ──────────────────────────────────────────────
+volumes:
+  # Ein Volume über dem gesamten Appdata-Baum deckt Installation
+  # (SpaceEngineersDedicated), Instanzen und Plugins ab.
+  - container: /appdata/space-engineers
+    description: Server-Daten (Installation, Instanzen, Plugins)
+  - container: /root/.steam
+    description: SteamCMD-Cache
+
+files:
+  root: /appdata/space-engineers/instances
+
+
+# ── Spielerliste ───────────────────────────────────────────────────
+# SE hat kein RCON — die Spieler werden aus dem Log gelesen. Muster am
+# Live-Server verifiziert (2026-07-25):
+#   Join:  "World request received: PlayerName"
+#   Leave: "User left PlayerName"
+# ("OnConnectedClient <name> attempt" kommt schon beim Verbindungs-
+# versuch, "World request received" erst beim tatsächlichen Join.)
+# leave_pattern aktiviert die stateful Join/Leave-Verrechnung.
+player_list:
+  method: log_parse
+  pattern: 'World request received: (?P<name>.+)'
+  leave_pattern: 'User left (?P<name>.+)'
+  tail: 5000
+
+
+# ── Konsole ────────────────────────────────────────────────────────
+# Kein RCON. Verwaltung über den Konfigurations- und den Mods-Tab.
+console:
+  attach: false
+
+mods:
+  enabled: false

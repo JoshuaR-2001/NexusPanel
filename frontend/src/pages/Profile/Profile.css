@@ -1,0 +1,356 @@
+/* === Modernes Profile Design === */
+.profile-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.2s;
+}
+
+.profile-card:hover {
+  border-color: rgba(var(--acc-r), .35);
+  box-shadow: none;
+}
+
+.profile-card h2 {
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--txt);
+  letter-spacing: -0.3px;
+}
+
+.profile-card .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-card label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--txt);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-card input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--txt);
+  font-size: var(--t-2xl);
+  transition: all 0.2s;
+}
+
+.profile-card input:focus {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px rgba(var(--acc-r), .20);
+  outline: none;
+}
+
+.profile-card input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: rgba(0, 0, 0, .34);
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.avatar-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--acc), var(--acc-dim));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(var(--acc-r), .20);
+}
+
+.profile-card strong {
+  font-weight: 600;
+  color: var(--txt);
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(var(--acc-r), .12);
+  color: var(--acc);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-hint {
+  font-size: 13px;
+  color: var(--txt-mut);
+  line-height: 1.5;
+}
+
+.card-hint strong {
+  color: var(--txt);
+}
+
+/* TOTP Setup */
+.totp-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.totp-setup p {
+  font-size: 13px;
+  color: var(--txt);
+  margin: 0;
+}
+
+.totp-secret {
+  font-size: 14px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, .34);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  word-break: break-all;
+  text-align: center;
+  letter-spacing: 2px;
+  color: var(--txt);
+  font-family: var(--mono);
+}
+
+/* QR-Code. Heller Rahmen bleibt bewusst weiß: das Bild bringt seine eigene
+   Ruhezone mit, und Scanner tun sich mit dunkler Umrandung schwer. */
+.totp-qr {
+  align-self: center;
+  width: 200px;
+  height: 200px;
+  border-radius: 8px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+
+.totp-code-input {
+  text-align: center;
+  letter-spacing: 8px;
+  font-family: var(--mono);
+  font-size: 20px;
+}
+
+.totp-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Profile Header */
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  margin-bottom: 4px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--txt);
+}
+
+.page-header p {
+  color: var(--txt-mut);
+  font-size: 14px;
+}
+
+/* Empty State */
+.profile-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--txt-mut);
+  animation: fadeIn 0.4s ease;
+}
+
+.profile-empty svg {
+  width: 56px;
+  height: 56px;
+  color: var(--acc);
+  opacity: 0.7;
+  margin-bottom: 16px;
+}
+
+.profile-empty h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--txt);
+  margin: 8px 0 12px;
+}
+
+.profile-empty p {
+  font-size: 14px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 0 12px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-card {
+    padding: 16px;
+  }
+
+  .profile-card h2 {
+    font-size: 15px;
+  }
+
+  .avatar-circle {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+
+  .page-header h1 {
+    font-size: 20px;
+  }
+}
+
+/* Animation Keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Push-Benachrichtigungen (ntfy).
+   Teilt sich .totp-setup, .totp-qr, .totp-secret und .totp-actions mit dem
+   2FA-Block — beide sind derselbe Ablauf: scannen, prüfen, fertig. Nur was
+   hier zusätzlich gebraucht wird, steht unten. */
+.ntfy-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+}
+
+.ntfy-setup p {
+  font-size: 13px;
+  color: var(--txt);
+  margin: 0;
+}
+
+/* Die Abo-Adresse ist das Geheimnis des Kanals — der Hinweis darf nicht
+   untergehen, soll aber auch keinen Fehler suggerieren. Deshalb Info-Farbe
+   und nicht --err. */
+.ntfy-warning {
+  font-size: 12px;
+  color: var(--txt-mut);
+  border-left: 2px solid var(--info);
+  padding-left: 10px;
+}
+
+.ntfy-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ntfy-category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--txt);
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur-1) var(--ease-out);
+}
+
+.ntfy-category:hover {
+  background: var(--surface-hi);
+}
+
+/* Steht unter den Kategorien, gehört aber nicht dazu — die Trennlinie macht
+   sichtbar, dass es eine Einstellung anderer Art ist. */
+.ntfy-own-actions {
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.ntfy-own-actions small {
+  display: block;
+  color: var(--txt-mut);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.ntfy-category input {
+  accent-color: var(--acc);
+  cursor: pointer;
+  /* Antippen auf dem Handy trifft sonst kaum. */
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}

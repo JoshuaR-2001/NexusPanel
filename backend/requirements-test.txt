@@ -1,0 +1,6 @@
+# Nur für die Unit-Tests unter tests/ (nicht im Produktions-Image).
+# Ausführen ohne laufende Instanz, siehe docs/API_KEYS.md → „Tests“.
+-r requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.4.1
+aiosqlite==0.21.0

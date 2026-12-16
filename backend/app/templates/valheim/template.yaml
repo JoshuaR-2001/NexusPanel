@@ -1,0 +1,270 @@
+# ═══════════════════════════════════════════════════════════════════
+#  Valheim — Dedicated Server
+# ═══════════════════════════════════════════════════════════════════
+#
+#  Image: lloesche/valheim-server, aktiv gepflegt, mit Auto-Update,
+#  eigenen Backups und BepInEx-Unterstuetzung.
+#
+#  Bundle statt Einzel-YAML seit 2026-07-26: Valheim stellt seine
+#  Weltmodifikatoren ausschliesslich ueber Startparameter ein, und das
+#  Image reicht die nur ueber die eine Variable SERVER_ARGS durch. Das
+#  Startscript baut sie aus einzelnen, validierten Feldern zusammen und
+#  uebergibt danach an das Original-Bootstrap des Images — die
+#  Image-Logik bleibt vollstaendig erhalten.
+#
+#  ⚠ ZWEI EINSCHRAENKUNGEN, die man vorher kennen sollte:
+#
+#  1. Valheim hat kein RCON. Es gibt im Panel deshalb KEINE Konsole.
+#     Die Spielerliste wird aus dem Log gelesen — siehe player_list.
+#
+#  2. Valheim braucht Spielport UND Spielport+1 (Spiel, Steam-Query),
+#     und beide muessen von aussen unter aufeinanderfolgenden Nummern
+#     erreichbar sein. Der Server meldet seinen Port selbst bei Steam;
+#     er lauscht deshalb im Container auf seinen Host-Ports aus
+#     25565-30000 (match_host_env). allocate_ports vergibt jeden Port
+#     unabhaengig: Ist die Nummer hinter dem Spielport auf dem Node
+#     schon belegt, fehlt der Server im Serverbrowser - das Startscript
+#     meldet das im Log.
+#
+#  Bundle-Aufbau:
+#    template.yaml       diese Datei
+#    scripts/start.sh    baut SERVER_ARGS, uebergibt an das Bootstrap
+#    docs/modifiers.md   was die Modifikatoren bewirken
+#
+# ═══════════════════════════════════════════════════════════════════
+
+name: Valheim
+slug: valheim
+description: >-
+  Valheim Dedicated Server mit vollstaendigen Weltmodifikatoren (Kampf,
+  Todesstrafe, Ressourcen, Raids, Portale). Kein RCON — im Panel gibt es
+  deshalb keine Konsole, nur die Spielerliste aus dem Log.
+category: survival
+image: lloesche/valheim-server:latest
+beta: true
+
+
+# ── Start ──────────────────────────────────────────────────────────
+command_file: scripts/start.sh
+
+
+# ── Netzwerk ───────────────────────────────────────────────────────
+routing: udp
+default_port: 2456
+ports:
+  - container: 2456
+    protocol: udp
+    description: Game Port
+    match_host_env: SERVER_PORT
+  - container: 2457
+    protocol: udp
+    description: Steam Query (muss Game Port + 1 sein)
+    # Das Image kennt nur SERVER_PORT und rechnet +1. Die Variable braucht nur
+    # das Startscript: Es warnt, wenn die Nummern nicht aufeinander folgen.
+    match_host_env: NEXUS_QUERY_PORT
+
+
+# ── Container-Umgebung ─────────────────────────────────────────────
+environment:
+  SERVER_NAME: "NexusPanel Valheim"
+  WORLD_NAME: "Nexus"
+  SERVER_PASS: "nexus123"
+  SERVER_PORT: "2456"
+  SERVER_PUBLIC: "true"
+  CROSSPLAY: "false"
+  UPDATE_IF_IDLE: "true"
+  BACKUPS: "false"
+  STATUS_HTTP: "false"
+  BEPINEX: "false"
+  TZ: "Europe/Berlin"
+  # Vom Startscript aus den Feldern unten zusammengebaut.
+  VALHEIM_PRESET: "standard"
+  MODIFIER_COMBAT: "standard"
+  MODIFIER_DEATHPENALTY: "standard"
+  MODIFIER_RESOURCES: "standard"
+  MODIFIER_RAIDS: "standard"
+  MODIFIER_PORTALS: "standard"
+  SETKEY_NOBUILDCOST: "false"
+  SETKEY_PLAYEREVENTS: "false"
+  SETKEY_PASSIVEMOBS: "false"
+  SETKEY_NOMAP: "false"
+  EXTRA_SERVER_ARGS: ""
+
+
+# ── Felder im Erstell-Assistenten ──────────────────────────────────
+config_fields:
+  # === Allgemein ===
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Valheim"
+    group: Allgemein
+  - key: WORLD_NAME
+    label: Weltname (legt beim ersten Start eine neue Welt an)
+    type: text
+    default: "Nexus"
+    group: Allgemein
+  - key: SERVER_PASS
+    label: Beitrittspasswort (Pflicht, mind. 5 Zeichen, nicht im Weltnamen enthalten)
+    type: text
+    default: "nexus123"
+    group: Allgemein
+  - key: SERVER_PUBLIC
+    label: Im Serverbrowser anzeigen
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Allgemein
+  - key: CROSSPLAY
+    label: Crossplay (Xbox/PlayStation/Microsoft Store)
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Allgemein
+
+  # === Weltmodifikatoren ===
+  # Das Preset setzt alle Werte auf einmal. Die Einzelfelder darunter
+  # ueberschreiben es gezielt — das Startscript sorgt fuer die richtige
+  # Reihenfolge (-preset zuerst).
+  - key: VALHEIM_PRESET
+    label: Preset (setzt alles auf einmal, Einzelwerte unten gehen vor)
+    type: select
+    options: ["standard", "casual", "easy", "normal", "hard", "hardcore", "immersive", "hammer"]
+    default: "standard"
+    group: Weltmodifikatoren
+  - key: MODIFIER_COMBAT
+    label: Kampfschwierigkeit
+    type: select
+    options: ["standard", "veryeasy", "easy", "hard", "veryhard"]
+    default: "standard"
+    group: Weltmodifikatoren
+  - key: MODIFIER_DEATHPENALTY
+    label: Todesstrafe (casual = nichts verlieren, hardcore = alles)
+    type: select
+    options: ["standard", "casual", "veryeasy", "easy", "hard", "hardcore"]
+    default: "standard"
+    group: Weltmodifikatoren
+  - key: MODIFIER_RESOURCES
+    label: Ressourcen-Ausbeute
+    type: select
+    options: ["standard", "muchless", "less", "more", "muchmore", "most"]
+    default: "standard"
+    group: Weltmodifikatoren
+  - key: MODIFIER_RAIDS
+    label: Basis-Angriffe (none = keine Raids)
+    type: select
+    options: ["standard", "none", "muchless", "less", "more", "muchmore"]
+    default: "standard"
+    group: Weltmodifikatoren
+  - key: MODIFIER_PORTALS
+    label: Portale (hard = keine Metalle, veryhard = keine Portale)
+    type: select
+    options: ["standard", "casual", "hard", "veryhard"]
+    default: "standard"
+    group: Weltmodifikatoren
+
+  # === Weltregeln ===
+  - key: SETKEY_NOBUILDCOST
+    label: Bauen kostet keine Ressourcen
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Weltregeln
+  - key: SETKEY_PLAYEREVENTS
+    label: Events auch ohne Spieler in der Naehe
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Weltregeln
+  - key: SETKEY_PASSIVEMOBS
+    label: Gegner greifen nicht an
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Weltregeln
+  - key: SETKEY_NOMAP
+    label: Karte und Minikarte ausblenden
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Weltregeln
+
+  # === Mods ===
+  - key: BEPINEX
+    label: BepInEx-Modloader aktivieren (Mods danach im Dateien-Tab ablegen)
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Mods
+
+  # === Wartung ===
+  # Backups macht das Panel selbst (Backups-Tab). Die imageeigenen
+  # Backups sind deshalb aus — sonst liegen zwei Mechanismen
+  # nebeneinander und das Kontingent im Panel stimmt nicht mehr.
+  - key: BACKUPS
+    label: Image-eigene Backups (Panel-Backups sind davon unabhaengig)
+    type: select
+    options: ["false", "true"]
+    default: "false"
+    group: Wartung
+  - key: UPDATE_IF_IDLE
+    label: Updates nur einspielen, wenn niemand spielt
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Wartung
+
+  # === Erweitert ===
+  - key: EXTRA_SERVER_ARGS
+    label: Zusaetzliche Startparameter (nur Buchstaben, Ziffern und _.:=+-)
+    type: text
+    default: ""
+    group: Erweitert
+
+
+# ── Persistente Daten ──────────────────────────────────────────────
+volumes:
+  - container: /config
+    description: Welten, Konfiguration, Adminliste, Mods
+  - container: /opt/valheim
+    description: Server-Installation
+
+files:
+  root: /config
+
+
+# ── Spielerliste ───────────────────────────────────────────────────
+#
+# ⚠ WICHTIGE EINSCHRAENKUNG: Valheim schreibt den Spielernamen nur beim
+# Betreten ins Log ("Got character ZDOID from <name>"). Beim Verlassen
+# steht dort nur die SteamID ("Closing socket <id>") — der Name fehlt.
+# Eine stateful Join/Leave-Verrechnung ist damit nicht moeglich.
+#
+# Folge: die Liste zeigt, wer im Logfenster (tail) zuletzt aufgetaucht
+# ist, nicht zwingend wer JETZT online ist. Ein kleines tail haelt das
+# Fenster kurz. Sauber loesbar erst mit einem Log-Parser, der Namen und
+# SteamID ueber die Handshake-Zeile verknuepft — eigene Aufgabe.
+#
+# Die ZDOID-Zeile kommt auch beim Respawn nach dem Tod; das ist
+# unkritisch, weil der Name als Schluessel dient und doppelte Eintraege
+# zusammenfallen.
+player_list:
+  method: log_parse
+  pattern: 'Got character ZDOID from (?P<name>.+?) :'
+  tail: 500
+
+
+# ── Konsole ────────────────────────────────────────────────────────
+# Kein Befehlskanal — Valheim hat weder RCON noch eine Admin-API.
+# Verwaltung (Adminliste, Bans) ueber die Dateien in /config.
+console:
+  attach: false
+
+
+# ── Modding ────────────────────────────────────────────────────────
+# Erst wirksam, wenn BEPINEX auf true steht.
+mods:
+  enabled: true
+  path: /config/bepinex/plugins
+  sources:
+    - upload

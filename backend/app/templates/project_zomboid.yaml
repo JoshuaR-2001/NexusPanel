@@ -1,0 +1,192 @@
+# Project Zomboid — Dedicated Server
+#
+# Image: renegademaster/zomboid-dedicated-server. Frei waehlbare Ports,
+# RCON ab Werk, Workshop-Mods ueber zwei Variablen.
+#
+# ⚠ Mods brauchen ZWEI Angaben, nicht eine: die Workshop-ID (die Zahl aus
+# der URL) UND den Mod-Namen (der Ordnername im Mod-Paket). Ein Workshop-
+# Eintrag kann mehrere Mods enthalten, deshalb reicht die ID allein nicht.
+# Das ist die haeufigste Ursache fuer "Mod abonniert, laedt aber nicht".
+
+name: Project Zomboid
+slug: project_zomboid
+description: >-
+  Project Zomboid Dedicated Server mit RCON und Workshop-Mods. Mods brauchen
+  Workshop-ID und Mod-Name — beide Felder muessen gefuellt sein.
+category: survival
+image: renegademaster/zomboid-dedicated-server:latest
+beta: true
+
+# Netzwerk
+routing: udp
+default_port: 16261
+ports:
+  # Der Server meldet DefaultPort bei Steam und nennt dem Client den UDPPort.
+  # Der Host-Port kommt aus 25565–30000, also lauscht der Server im Container
+  # auf denselben Nummern. Das Image liest dafür DEFAULT_PORT und UDP_PORT
+  # (run_server.sh), unabhängig voneinander.
+  - container: 16261
+    protocol: udp
+    description: Game Port
+    match_host_env: DEFAULT_PORT
+  - container: 16262
+    protocol: udp
+    description: Direct Connection
+    match_host_env: UDP_PORT
+  - container: 27015
+    protocol: tcp
+    description: RCON
+    bind: 127.0.0.1
+
+# Umgebungsvariablen
+environment:
+  SERVER_NAME: "NexusPanel Zomboid"
+  SERVER_PASSWORD: ""
+  ADMIN_USERNAME: "admin"
+  ADMIN_PASSWORD: "nexus-admin"
+  RCON_PASSWORD: "nexus-rcon"
+  RCON_PORT: "27015"
+  GAME_PORT: "16261"
+  MAX_PLAYERS: "16"
+  MAX_RAM: "4096m"
+  PUBLIC_SERVER: "true"
+  PAUSE_ON_EMPTY: "true"
+  AUTOSAVE_INTERVAL: "15"
+  MOD_WORKSHOP_IDS: ""
+  MOD_NAMES: ""
+  TZ: "Europe/Berlin"
+
+# Konfigurierbare Felder im Wizard
+config_fields:
+  # === Allgemein ===
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Zomboid"
+    group: Allgemein
+  - key: SERVER_PASSWORD
+    label: Beitrittspasswort (leer = offen)
+    type: text
+    default: ""
+    group: Allgemein
+  - key: MAX_PLAYERS
+    label: Max. Spieler
+    type: number
+    default: 16
+    group: Allgemein
+  - key: PUBLIC_SERVER
+    label: Im Serverbrowser anzeigen
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Allgemein
+
+  # === Leistung ===
+  - key: MAX_RAM
+    label: Arbeitsspeicher fuer die Java-VM
+    type: select
+    options: ["2048m", "4096m", "8192m", "12288m"]
+    default: "4096m"
+    group: Leistung
+  - key: PAUSE_ON_EMPTY
+    label: Welt pausieren wenn niemand online ist (spart CPU)
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Leistung
+  - key: AUTOSAVE_INTERVAL
+    label: Autosave alle X Minuten
+    type: number
+    default: 15
+    group: Leistung
+
+  # === Mods ===
+  - key: MOD_WORKSHOP_IDS
+    label: Workshop-IDs (mit Semikolon getrennt)
+    type: text
+    default: ""
+    group: Mods
+  - key: MOD_NAMES
+    label: Mod-Namen (mit Semikolon getrennt, gleiche Reihenfolge wie die IDs)
+    type: text
+    default: ""
+    group: Mods
+
+  # === Verwaltung ===
+  - key: ADMIN_USERNAME
+    label: Admin-Benutzername im Spiel
+    type: text
+    default: "admin"
+    group: Verwaltung
+  - key: ADMIN_PASSWORD
+    label: Admin-Passwort im Spiel
+    type: text
+    default: "nexus-admin"
+    group: Verwaltung
+  - key: RCON_PASSWORD
+    label: RCON-Passwort
+    type: text
+    default: "nexus-rcon"
+    group: Verwaltung
+
+# Persistente Daten
+volumes:
+  - container: /home/steam/Zomboid
+    description: Welten, Konfiguration, Spielerdaten
+  - container: /home/steam/ZomboidDedicatedServer
+    description: Server-Installation
+
+files:
+  root: /home/steam/Zomboid
+
+# Spielerliste
+# Antwort auf `players`:
+#   Players connected (2):
+#   -Alice
+#   -Bob
+# parse_rcon_player_list matcht zeilenweise, Gruppe 1 ist der Name.
+# Die Kopfzeile beginnt nicht mit einem Bindestrich und faellt heraus.
+#
+# ⚠ Am Live-Server noch nicht verifiziert (Stand 2026-07-26).
+player_list:
+  method: rcon
+  command: "players"
+  parse_regex: '^-(.+)$'
+
+# RCON
+rcon:
+  protocol: source
+  port: 27015
+  password_env: RCON_PASSWORD
+  list_command: "players"
+  parse_regex: '^-(.+)$'
+  # "quit" speichert die Welt und beendet den Server; das Panel schickt es
+  # unmittelbar vor dem Docker-Stopp. Gemessen (30.11.2026): Stopp in 10 s,
+  # Exit 0, Log "Shutdown handling finished". Auf SIGTERM allein ist bei diesem
+  # Image kein Verlass (Startskript als PID 1).
+  stop_command: "quit"
+
+console:
+  attach: true
+  autocomplete:
+    - "players"
+    - "servermsg"
+    - "save"
+    - "quit"
+    - "kickuser"
+    - "banuser"
+    - "unbanuser"
+    - "addadmin"
+    - "removeadmin"
+    - "grantadmin"
+    - "teleport"
+    - "additem"
+    - "startrain"
+    - "stoprain"
+    - "checkModsNeedUpdate"
+
+mods:
+  enabled: true
+  path: /home/steam/Zomboid/mods
+  sources:
+    - upload

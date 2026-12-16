@@ -1,0 +1,179 @@
+.roles-page {
+  max-width: 1200px;
+}
+
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.role-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid var(--line, #333);
+  border-left-width: 4px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.role-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.role-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.role-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-system {
+  background: var(--line-hi);
+  color: var(--txt);
+}
+
+.badge-custom {
+  background: var(--acc);
+  color: var(--acc-hi);
+}
+
+.role-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.role-description {
+  font-size: 13px;
+  color: var(--txt-mut, #888);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.role-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--txt-mut, #888);
+  margin-bottom: 12px;
+}
+
+.role-members {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.role-color-preview {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.role-permissions-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.permission-tag {
+  background: rgba(var(--acc-r), .12);
+  color: var(--acc-hi);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+}
+
+.permission-more {
+  font-size: 11px;
+  color: var(--txt-mut, #888);
+}
+
+/* Permissions Editor */
+.permissions-editor {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.permission-category {
+  margin-bottom: 24px;
+}
+
+.category-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--txt, #fff);
+  text-transform: capitalize;
+}
+
+.permission-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.permission-checkbox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.permission-checkbox:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.permission-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.permission-checkbox span {
+  font-size: 13px;
+  color: var(--txt, #fff);
+}
+
+.permission-id {
+  font-size: 10px;
+  color: var(--txt-mut, #888);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 1px 4px;
+  border-radius: 2px;
+  align-self: flex-start;
+}
+
+/* Modal Large */
+.modal-large {
+  max-width: 800px;
+}

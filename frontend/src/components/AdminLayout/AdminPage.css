@@ -1,0 +1,89 @@
+.admin-page {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.admin-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line, var(--line));
+  gap: 16px;
+}
+
+.admin-page-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--txt);
+  letter-spacing: -0.01em;
+}
+
+.admin-page-subtitle {
+  margin: 4px 0 0;
+  color: var(--txt-mut, var(--txt-mut));
+  font-size: 14px;
+}
+
+.admin-page-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-page-content {
+  color: var(--txt, var(--txt));
+}
+
+/* Tab-Bar innerhalb von AdminPage (für Org-Detail u. ä.) */
+.admin-page .tab-bar {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line, var(--line));
+  margin-bottom: 16px;
+}
+
+.admin-page .tab-item {
+  padding: 9px 16px;
+  background: transparent;
+  border: none;
+  color: var(--txt-mut, var(--txt-mut));
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  text-decoration: none;
+  font-family: inherit;
+  position: relative;
+}
+
+.admin-page .tab-item::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: linear-gradient(140deg, rgba(var(--acc-r), .26), rgba(var(--acc-r), .08));
+  border-radius: 2px 2px 0 0;
+  transform: scaleX(0);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.admin-page .tab-item:hover {
+  color: var(--txt);
+  background: rgba(var(--acc-r), .12);
+}
+
+.admin-page .tab-item.active {
+  color: var(--acc, var(--acc));
+}
+
+.admin-page .tab-item.active::after {
+  transform: scaleX(1);
+}

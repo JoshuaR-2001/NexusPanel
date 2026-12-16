@@ -1,0 +1,198 @@
+# ═══════════════════════════════════════════════════════════════════
+#  Garry's Mod — Dedicated Server
+# ═══════════════════════════════════════════════════════════════════
+#
+#  Kein Fremd-Image: fuer GMod existiert kein gepflegtes Standard-Image
+#  (Recherche 2026-07-26), die Kandidaten sind Einzelprojekte mit
+#  undokumentierten ENV-Konventionen. Deshalb die gepflegte SteamCMD-Basis
+#  von cm2network plus eigenes Startscript — dasselbe Muster wie bei
+#  space_engineers.
+#
+#  Erststart laedt rund 6,9 GB via SteamCMD (App-ID 4020) — am 2026-07-26
+#  gemessen. srcds laeuft als Benutzer steam, nicht als root (SteamCMD
+#  verweigert die Installation als root).
+#
+#  Bundle-Aufbau:
+#    template.yaml                      diese Datei
+#    scripts/start.sh                   Startscript (ersetzt das Entrypoint)
+#    files/server.cfg                   Basis-Config, einmalig geseedet
+#    files/gamemodes/<gamemode>.cfg     je Spielmodus, einmalig geseedet
+#    docs/gamemodes.md                  was ab Werk laeuft und was nicht
+#
+# ═══════════════════════════════════════════════════════════════════
+
+name: Garry's Mod
+slug: garrys_mod
+description: >-
+  Garry's Mod Dedicated Server mit Spielmodus-Auswahl (Sandbox, TTT, DarkRP,
+  Prop Hunt). DarkRP und Prop Hunt sind nicht im Spiel enthalten und brauchen
+  eine Workshop-Collection.
+category: source
+image: cm2network/steamcmd:root
+beta: true
+
+
+# ── Start ──────────────────────────────────────────────────────────
+command_file: scripts/start.sh
+
+
+# ── Netzwerk ───────────────────────────────────────────────────────
+# Source-RCON liegt bei srcds auf derselben Portnummer wie das Spiel,
+# nur ueber TCP. Das Panel erreicht ihn ueber den Container-Namen im
+# Docker-Netz (api/players.py), das Host-Publishing dient nur der
+# Diagnose — deshalb auf Localhost gebunden (wie Factorio seit der
+# Port-Haertung 2026-07-25).
+routing: udp
+default_port: 27015
+ports:
+  - container: 27015
+    protocol: udp
+    description: Game Port
+  - container: 27015
+    protocol: tcp
+    description: Source-RCON
+    bind: 127.0.0.1
+
+
+# ── Container-Umgebung ─────────────────────────────────────────────
+environment:
+  SERVER_NAME: "NexusPanel Garry's Mod"
+  GAMEMODE: "sandbox"
+  MAXPLAYERS: "16"
+  START_MAP: ""
+  TICKRATE: "66"
+  SERVER_PASSWORD: ""
+  RCON_PASSWORD: "nexus-rcon"
+  WORKSHOP_COLLECTION: ""
+  STEAM_WEBAPI_KEY: ""
+  GSLT_TOKEN: ""
+
+
+# ── Felder im Erstell-Assistenten ──────────────────────────────────
+config_fields:
+  # === Allgemein ===
+  - key: SERVER_NAME
+    label: Servername
+    type: text
+    default: "NexusPanel Garry's Mod"
+    group: Allgemein
+  - key: GAMEMODE
+    label: Spielmodus (DarkRP/Prop Hunt brauchen eine Workshop-Collection)
+    type: select
+    options: ["sandbox", "terrortown", "darkrp", "prop_hunt"]
+    default: "sandbox"
+    group: Allgemein
+  - key: MAXPLAYERS
+    label: Max. Spieler
+    type: number
+    default: 16
+    group: Allgemein
+  # Ab Werk liegen nur gm_construct und gm_flatgrass auf der Platte. Eine
+  # Workshop-Karte hier einzutragen genuegt NICHT — sie muss vorher in
+  # garrysmod/maps liegen, sonst bricht der Start ab (bewusst, siehe
+  # scripts/start.sh). Frueher endete das in einer Endlosschleife.
+  # Ein `help`-Feld gibt es im Schema nicht, der Hinweis steht im Label.
+  - key: START_MAP
+    label: "Startkarte (leer = gm_construct; ab Werk nur gm_construct und gm_flatgrass vorhanden)"
+    type: text
+    default: ""
+    group: Allgemein
+  - key: TICKRATE
+    label: Tickrate
+    type: select
+    options: ["33", "66"]
+    default: "66"
+    group: Allgemein
+  - key: SERVER_PASSWORD
+    label: Beitrittspasswort (leer = offen)
+    type: text
+    default: ""
+    group: Allgemein
+
+  # === Workshop ===
+  - key: WORKSHOP_COLLECTION
+    label: Workshop-Collection-ID
+    type: text
+    default: ""
+    group: Workshop
+  - key: STEAM_WEBAPI_KEY
+    label: Steam-Web-API-Key (ohne diesen laedt keine Collection)
+    type: text
+    default: ""
+    group: Workshop
+
+  # === Steam ===
+  - key: GSLT_TOKEN
+    label: GSLT-Token — erstellen mit App-ID 4000 unter steamcommunity.com/dev/managegameservers
+    type: text
+    default: ""
+    group: Steam
+
+  # === Verwaltung ===
+  - key: RCON_PASSWORD
+    label: RCON-Passwort
+    type: text
+    default: "nexus-rcon"
+    group: Verwaltung
+
+
+# ── Persistente Daten ──────────────────────────────────────────────
+volumes:
+  - container: /home/steam/gmod
+    description: Server-Daten (Installation, Addons, Configs)
+  - container: /home/steam/Steam
+    description: SteamCMD-Cache
+
+files:
+  root: /home/steam/gmod/garrysmod
+
+
+# ── Spielerliste ───────────────────────────────────────────────────
+# `status` listet je Spieler eine Zeile, die mit # beginnt; der Name
+# steht in doppelten Anfuehrungszeichen. Bewusst NICHT an der
+# Spaltenzahl festgemacht — srcds hat das Statusformat ueber die Jahre
+# mehrfach geaendert. Die Kopfzeile enthaelt keine Anfuehrungszeichen
+# und matcht deshalb nicht. parse_rcon_player_list matcht zeilenweise
+# und nimmt Gruppe 1 als Namen.
+#
+# ⚠ Am Live-Server noch nicht verifiziert (Stand 2026-07-26).
+player_list:
+  method: rcon
+  command: "status"
+  parse_regex: '^#.*?"([^"]+)"'
+
+
+# ── Konsole ────────────────────────────────────────────────────────
+rcon:
+  protocol: source
+  port: 27015
+  password_env: RCON_PASSWORD
+  list_command: "status"
+  parse_regex: '^#.*?"([^"]+)"'
+  # srcds_run (Shell) ist PID 1; auf SIGTERM allein ist kein Verlass. "quit"
+  # beendet den Server sofort: gemessen (30.11.2026) Stopp in 1,5 s, Exit 0.
+  stop_command: "quit"
+
+console:
+  attach: true
+  autocomplete:
+    - "status"
+    - "say"
+    - "changelevel"
+    - "kickid"
+    - "banid"
+    - "removeid"
+    - "sv_password"
+    - "maxplayers"
+    - "ulx adduser"
+    - "ttt_roundtime_minutes"
+    - "gamemode"
+    - "exit"
+
+
+# ── Modding ────────────────────────────────────────────────────────
+mods:
+  enabled: true
+  path: /home/steam/gmod/garrysmod/addons
+  sources:
+    - upload

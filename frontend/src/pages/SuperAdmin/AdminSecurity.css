@@ -1,0 +1,290 @@
+/* Login-Sicherheit im Super-Admin-Panel.
+   Ausschließlich Design-Tokens (siehe index.css) — keine festen Farbwerte,
+   damit Light- und Dark-Mode ohne Zusatzarbeit mitlaufen. */
+
+.admin-security {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.security-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.security-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: var(--t-5xl);
+  color: var(--txt);
+  margin: 0;
+}
+
+.security-subtitle {
+  color: var(--txt-mut);
+  font-size: var(--t-xl);
+  margin: 4px 0 0;
+}
+
+/* --- Kennzahlen --- */
+
+.security-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.security-stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: none;
+}
+
+.security-stat-value {
+  font-family: var(--display);
+  font-size: var(--t-6xl);
+  color: var(--txt);
+  line-height: 1.1;
+}
+
+.security-stat-label {
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Aktive Sperren sind der Zustand, der Aufmerksamkeit verdient. */
+.security-stat-alert {
+  border-color: var(--warn);
+}
+
+.security-stat-alert .security-stat-value {
+  color: var(--warn);
+}
+
+.security-config-hint {
+  font-size: var(--t-xl);
+  color: var(--txt-mut);
+  margin: 0;
+}
+
+/* --- Abschnitte --- */
+
+.security-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px;
+}
+
+.security-section h3 {
+  font-family: var(--display);
+  font-size: var(--t-3xl);
+  color: var(--txt);
+  margin: 0 0 12px;
+}
+
+.security-section h4 {
+  font-size: var(--t-xl);
+  color: var(--txt-mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 8px;
+}
+
+/* Breite Tabellen scrollen in sich selbst, statt die Seite zu verbreitern. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.security-mono {
+  font-family: var(--mono);
+  font-size: var(--t-xl);
+}
+
+.security-agent {
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.security-muted {
+  color: var(--txt-mut);
+  font-size: var(--t-xl);
+}
+
+.security-remaining {
+  display: block;
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+}
+
+.security-scope {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  font-family: var(--mono);
+  font-size: var(--t-base);
+  border: 1px solid var(--line-hi);
+  color: var(--txt);
+}
+
+.security-scope-account {
+  border-color: rgba(var(--acc-r), .35);
+  background: rgba(var(--acc-r), .12);
+  color: var(--acc-hi);
+}
+
+.security-scope-ip {
+  border-color: var(--line-hi);
+}
+
+/* Markiert Versuche auf Benutzernamen, zu denen es kein Konto gibt. */
+.security-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--line-hi);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  color: var(--txt-mut);
+}
+
+/* --- Auffälligste Quellen --- */
+
+.security-tops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.security-top-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.security-top-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-xl);
+}
+
+.security-top-list li:last-child {
+  border-bottom: none;
+}
+
+.security-top-list span {
+  font-family: var(--mono);
+  color: var(--txt-mut);
+}
+
+/* Klick auf einen Eintrag setzt ihn als Filter fürs Protokoll. */
+.security-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: var(--t-xl);
+  color: var(--acc);
+  cursor: pointer;
+  text-align: left;
+}
+
+.security-link:hover {
+  color: var(--acc-hi);
+  text-decoration: underline;
+}
+
+/* --- Filter --- */
+
+.security-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.security-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--txt-mut);
+}
+
+.security-filter input {
+  background: none;
+  border: none;
+  outline: none;
+  padding: 7px 0;
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: var(--t-xl);
+  min-width: 140px;
+}
+
+.security-filter input::placeholder {
+  color: var(--txt-dim);
+}
+
+.security-filters select {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: var(--t-xl);
+  padding: 7px 10px;
+}
+
+/* --- Blättern --- */
+
+.security-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: var(--t-xl);
+  color: var(--txt-mut);
+}
+
+.btn-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: var(--t-xl);
+}
+
+@media (max-width: 640px) {
+  .security-agent {
+    max-width: 120px;
+  }
+}

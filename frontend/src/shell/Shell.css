@@ -1,0 +1,516 @@
+/* ============================================================
+   Shell: Rail · Kontextspalte · Inhalt
+   Maße verbindlich aus dem Prototyp: Rail 68 px, Spalte 278 px.
+   ============================================================ */
+
+.shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Betreiber-Rahmen. Bewusst NICHT aus --acc abgeleitet — er muss auch dann
+   cyan bleiben, wenn eine Rollenfarbe den Akzent global umfärbt (Spec §9.4). */
+.shell--operator {
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .35);
+}
+
+/* ---------- Rail ---------- */
+.rail {
+  width: 68px;
+  flex: none;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0 13px;
+  gap: 6px;
+  z-index: 30;
+}
+
+.rail__logo {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-lg);
+  margin-bottom: 11px;
+  flex: none;
+  background: linear-gradient(140deg, var(--acc), var(--acc-dim));
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--bg-0);
+  transition: background var(--dur-4) var(--ease-out);
+}
+
+.rail__icn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-lg);
+  display: grid;
+  place-items: center;
+  color: var(--txt-dim);
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  flex: none;
+  transition: background var(--dur-1) var(--ease-out),
+              color var(--dur-1) var(--ease-out),
+              border-color var(--dur-1) var(--ease-out),
+              transform var(--dur-1) var(--ease-out);
+}
+.rail__icn:hover {
+  background: var(--surface-hi);
+  color: var(--txt);
+  transform: scale(1.08);
+}
+.rail__icn.on {
+  background: linear-gradient(140deg, rgba(var(--acc-r), .24), rgba(var(--acc-r), .07));
+  color: var(--acc-hi);
+  border-color: rgba(var(--acc-r), .32);
+}
+/* Positionsmarke am linken Rand */
+.rail__icn.on::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 22px;
+  border-radius: var(--r-full);
+  background: var(--acc);
+  box-shadow: 0 0 9px var(--acc);
+}
+
+/* Tooltip erscheint nach 400 ms — ohne ihn ist eine Icon-Rail unbenutzbar. */
+.rail__tip {
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background: var(--bg-2);
+  border: 1px solid var(--line-hi);
+  border-radius: var(--r-sm);
+  padding: 4px 9px;
+  font-size: var(--t-base);
+  white-space: nowrap;
+  color: var(--txt);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow-pop);
+  z-index: 50;
+  transition: opacity var(--dur-2) var(--ease-out) 400ms,
+              transform var(--dur-2) var(--ease-out) 400ms;
+}
+.rail__icn:hover .rail__tip { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+.rail__spacer { margin-top: auto; }
+.rail__sep { width: 32px; height: 1px; background: var(--line); margin: 7px 0; flex: none; }
+
+.rail__account { position: relative; flex: none; }
+.rail__menu { bottom: 0; left: 56px; --menu-origin: bottom left; }
+
+/* ---------- Org-Wechsel in der Rail ---------- */
+.rail__org-box { position: relative; flex: none; }
+
+/* Etwas kleiner als ein Bereichs-Icon: der Switcher ist Kontext, keine
+   Navigation, und soll die Bereichsliste optisch nicht anführen. */
+.rail__org { width: 40px; height: 40px; }
+.rail__org--operator { cursor: default; color: #22D3EE; }
+
+.rail__org__av {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-md);
+  background: linear-gradient(140deg, var(--acc), var(--acc-dim));
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  color: var(--bg-0);
+}
+
+.rail__org-menu { top: 0; left: 56px; --menu-origin: top left; min-width: 210px; }
+
+/* Fängt Klicks außerhalb offener Menüs ab. */
+.menu-catcher { position: fixed; inset: 0; z-index: 110; }
+
+/* ---------- Kontextspalte ---------- */
+.ctx {
+  position: relative;
+  width: 278px;
+  flex: none;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 20;
+}
+
+/* Der Schließknopf schwebt über dem Titel der Spalte — seit der Org-Wechsel
+   in der Rail sitzt, gibt es keinen Spaltenkopf mehr, der ihn trägt.
+   `display` wird hier bewusst gesetzt: `.icon-btn` aus index.css hat dieselbe
+   Spezifität, und wer zuletzt im Bundle steht, gewinnt. */
+.ctx__close {
+  display: inline-flex;
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  z-index: 2;
+  flex: none;
+}
+
+.org-switch__av {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  flex: none;
+  background: linear-gradient(140deg, var(--acc), var(--acc-dim));
+  display: grid;
+  place-items: center;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--bg-0);
+}
+.org-switch__nm {
+  flex: 1;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Platz rechts für den schwebenden Schließknopf. */
+.ctx__title { display: flex; align-items: baseline; gap: 7px; padding: 11px 44px 7px 12px; }
+.ctx__title h2 {
+  font-family: var(--display);
+  font-size: var(--t-3xl);
+  font-weight: 600;
+  letter-spacing: -.015em;
+  margin: 0;
+}
+.ctx__n { font-family: var(--mono); font-size: var(--t-sm); color: var(--txt-dim); }
+
+.ctx__filter {
+  margin: 0 12px 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--txt-dim);
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.ctx__filter:focus-within { border-color: rgba(var(--acc-r), .5); }
+.ctx__filter input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  padding: 0;
+  font-size: var(--t-base);
+  color: var(--txt);
+}
+.ctx__filter input:focus { box-shadow: none; }
+
+.ctx__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ctx__group { padding: 11px 5px 5px; }
+.ctx__empty { padding: 18px 11px; font-size: var(--t-base); color: var(--txt-dim); }
+
+.ctx__list .srow { text-decoration: none; color: var(--txt); }
+
+/* Griff, um die eingeklappte Spalte zurückzuholen. */
+.ctx__handle { display: none; margin-bottom: 12px; }
+.shell--collapsed .ctx__handle { display: inline-flex; }
+
+/* ---------- Inhalt ---------- */
+.shell__main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 18px 22px 26px;
+}
+.shell__main:focus { outline: none; }
+
+/* Hinweis bei fehlender Live-Verbindung: bleibt beim Scrollen oben stehen. */
+.conn-hint {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  color: var(--warn);
+  font-size: var(--t-sm);
+}
+
+.conn-hint__btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ============================================================
+   Mobil: Rail als Leiste unten, Kontextspalte als Blatt (Spec §9.2)
+   ============================================================ */
+@media (max-width: 900px) {
+  .shell { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+
+  .rail {
+    order: 2;
+    width: 100%;
+    height: 58px;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    border-right: none;
+    border-top: 1px solid var(--line);
+    position: sticky;
+    bottom: 0;
+    padding: 0 6px;
+    gap: 0;
+    z-index: 40;
+  }
+  .rail__logo,
+  .rail__sep,
+  .rail__spacer { display: none; }
+  /* Tooltips brauchen einen Zeiger — auf Mobil ersatzlos weg. */
+  .rail__tip { display: none; }
+  .rail__icn { width: 42px; height: 42px; }
+  .rail__icn.on::before {
+    left: 50%;
+    top: -1px;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 3px;
+  }
+  .rail__menu { bottom: calc(100% + 8px); left: auto; right: 0; --menu-origin: bottom right; }
+
+  /* Die Rail liegt unten — das Org-Menü klappt nach oben auf, linksbündig
+     zum Switcher, der als erster Eintrag ganz links sitzt. */
+  .rail__org { width: 40px; height: 40px; }
+  .rail__org-menu {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    --menu-origin: bottom left;
+    width: min(260px, calc(100vw - 16px));
+  }
+
+  /* Unter ~900 px liegt die Rail waagerecht am unteren Rand — das Panel klappt
+     dann nach oben auf und darf die Bildschirmbreite nicht überschreiten. */
+  .rail__notif-panel {
+    bottom: calc(100% + 8px);
+    left: auto;
+    right: 0;
+    --menu-origin: bottom right;
+    width: min(330px, calc(100vw - 16px));
+    max-height: min(60vh, calc(100vh - 84px));
+  }
+
+  .ctx {
+    position: fixed;
+    top: 0;
+    bottom: 58px;
+    left: 0;
+    width: min(320px, 86vw);
+    z-index: 45;
+    transform: translateX(-100%);
+    transition: transform var(--dur-3) var(--ease-out);
+    box-shadow: var(--shadow-pop);
+  }
+  .ctx.open { transform: none; }
+
+  .ctx-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(5, 4, 12, .62);
+    animation: fadeIn var(--dur-2) var(--ease-out);
+  }
+
+  .shell__main { order: 1; padding: 14px 14px 20px; }
+  /* Auf Mobil ist der Griff immer da — die Spalte liegt ja im Blatt. */
+  .ctx__handle { display: inline-flex; }
+}
+
+/* ---------- Glocke und Benachrichtigungen ---------- */
+
+.rail__notif { position: relative; flex: none; }
+
+/* Zähler am Glocken-Icon. `key={bump}` in Notifications.tsx erzwingt beim
+   Hochzählen einen Neuaufbau des Elements — dadurch läuft die Animation
+   erneut, ohne dass sich der Zahlenwert lautlos ändert. */
+.rail__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-full);
+  background: var(--acc);
+  color: var(--bg-0);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  animation: badge-pop 420ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes badge-pop {
+  0%   { transform: scale(.4); box-shadow: 0 0 0 0 rgba(var(--acc-r), .55); }
+  55%  { transform: scale(1.25); }
+  100% { transform: scale(1); box-shadow: 0 0 0 9px rgba(var(--acc-r), 0); }
+}
+
+/* Getrennte Live-Verbindung: kleiner Punkt statt stiller Veralterung. */
+.rail__offline {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-full);
+  background: var(--warn);
+  animation: offline-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes offline-pulse {
+  0%, 100% { opacity: .45; }
+  50%      { opacity: 1; }
+}
+
+/* Verankerung wie beim Kontomenü (.rail__menu): die Glocke sitzt unten in der
+   Rail, deshalb muss das Panel nach OBEN aufgehen. Ohne `bottom: 0` steht es
+   an seiner statischen Position unter der Glocke und läuft aus dem Fenster.
+   Die Höhe ist zusätzlich auf den sichtbaren Bereich begrenzt. */
+.rail__notif-panel {
+  bottom: 0;
+  left: 56px;
+  --menu-origin: bottom left;
+  width: 330px;
+  max-height: min(70vh, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.notif__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  color: var(--txt);
+}
+
+.notif__all,
+.notif__offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--txt-mut);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+
+.notif__all:hover { color: var(--acc-hi); }
+
+.notif__offline {
+  width: 100%;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--warn);
+  justify-content: flex-start;
+}
+
+.notif__list { overflow-y: auto; }
+
+.notif__empty {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--txt-dim);
+  font-size: var(--t-base);
+}
+
+.notif__item {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.notif__item:hover { background: var(--surface); }
+.notif__item.unread { border-left-color: var(--acc); background: var(--surface); }
+
+.notif__title {
+  font-size: var(--t-base);
+  color: var(--txt);
+  margin-bottom: 2px;
+}
+
+.notif__msg {
+  font-size: var(--t-sm);
+  color: var(--txt-mut);
+  overflow-wrap: anywhere;
+}
+
+.notif__time {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  color: var(--txt-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail__badge,
+  .rail__offline { animation: none; }
+}
+
+/* Meldung ohne Sprungziel: klickbar zum Als-gelesen-markieren, aber ohne
+   Link-Anmutung — sonst wirkt der Klick wie ins Leere gelaufen. */
+.notif__item--flat { cursor: default; }

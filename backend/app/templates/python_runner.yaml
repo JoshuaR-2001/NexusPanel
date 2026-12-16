@@ -1,0 +1,86 @@
+name: Python Runner
+slug: python_runner
+image: python:3.12-slim
+description: Generischer Python-Runner für eigene Scripte (Webhooks, Bots, Worker). Code, ENV und Konfiguration werden über die Service-Tabs gepflegt.
+category: runner
+beta: true
+
+# Netzwerk: Webhook über Traefik (HTTP) — Subdomain wird beim Erstellen vergeben
+routing: http
+default_port: 8000
+ports:
+  - container: 8000
+    protocol: tcp
+    description: Webhook / HTTP-Port (intern)
+
+# Standard-Umgebungsvariablen (User-ENV überschreibt diese)
+environment:
+  PYTHONUNBUFFERED: "1"      # python -u Verhalten — wichtig für Console-Stream
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_ROOT_USER_ACTION: "ignore"
+
+# Konfigurierbare Felder im Wizard (siehe Tab "Config" im Frontend)
+# Werden in server.game_config als JSON gespeichert.
+config_fields:
+  - key: ENTRYPOINT
+    label: Haupt-Datei (Entrypoint)
+    type: text
+    default: "main.py"
+    group: Ausführung
+  - key: RUN_MODE
+    label: Ausführungsmodus
+    type: select
+    options: ["daemon", "oneshot"]
+    default: "daemon"
+    group: Ausführung
+  - key: AUTO_RESTART
+    label: Bei Crash automatisch neustarten
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Ausführung
+  - key: WEBHOOK_PORT
+    label: Webhook-Port (intern)
+    type: number
+    default: 8000
+    group: Netzwerk
+  - key: PIP_INSTALL
+    label: requirements.txt automatisch installieren
+    type: select
+    options: ["true", "false"]
+    default: "true"
+    group: Pakete
+
+# Volumes
+# /app          → Code-Dateien (vom Backend aus DB synchronisiert)
+# /app/.cache   → pip-Cache (überlebt Restarts, kein Re-Install bei jedem Start)
+volumes:
+  - container: /app
+    description: Code-Verzeichnis (vom Panel verwaltet)
+  - container: /app/.cache
+    description: pip-Cache
+
+# Datei-Explorer: Wurzel im Container
+# WICHTIG: Reine Anzeige für den User. Code-Dateien gehören in den Tab "Code"
+# (Source-of-Truth ist die DB), hier sieht man nur das gemountete Volume.
+files:
+  root: /app
+
+# Console: Container-Attach mit stdin (für input() / interaktive Eingaben)
+console:
+  attach: true
+  stdin: true
+  autocomplete: []
+
+# Entry-Befehl für den Container — wird vom Runner-Service ergänzt:
+# Bei daemon-Mode mit aktivem PIP_INSTALL und vorhandener requirements.txt:
+#   sh -c "pip install --cache-dir /app/.cache/pip -r /app/requirements.txt && exec python -u /app/$ENTRYPOINT"
+# Andernfalls direkt:
+#   python -u /app/$ENTRYPOINT
+# Die exakte Command-Erzeugung passiert in services/runner.py (build_entry_cmd).
+command_template: "python -u /app/{ENTRYPOINT}"
+
+# Mods deaktiviert
+mods:
+  enabled: false

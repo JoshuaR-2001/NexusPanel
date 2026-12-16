@@ -1,0 +1,286 @@
+/* ════════════════════════════════════════════════════════════════════
+   Dokumentation im Panel (Template-Wiki)
+
+   Nutzt ausschliesslich die Design-Tokens aus index.css — keine
+   Hex-Werte, damit Light- und Dark-Mode automatisch mitlaufen.
+   ════════════════════════════════════════════════════════════════════ */
+
+.doc-page {
+  max-width: 1180px;
+}
+
+.doc-page .page-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+/* ── Inhaltsverzeichnis ─────────────────────────────────────────── */
+
+.doc-toc {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 10px);
+  background: var(--surface);
+}
+
+.doc-toc-title {
+  font-family: var(--display);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt-mut);
+  padding: 4px 8px 8px;
+}
+
+.doc-toc a {
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  color: var(--txt-mut, var(--txt-mut));
+  text-decoration: none;
+  transition: background var(--dur-1, 120ms) var(--ease-out, ease),
+    color var(--dur-1, 120ms) var(--ease-out, ease);
+}
+
+.doc-toc a:hover {
+  background: var(--bg-2);
+  color: var(--txt);
+}
+
+.doc-toc a.active {
+  border-left-color: var(--acc);
+  background: rgba(var(--acc-r), .12);
+  color: var(--acc);
+}
+
+/* ── Inhalt ─────────────────────────────────────────────────────── */
+
+.doc-content section {
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+  /* Sprungziele nicht unter den Seitenkopf schieben */
+  scroll-margin-top: 16px;
+}
+
+.doc-content section:last-child {
+  border-bottom: none;
+}
+
+.doc-content h2 {
+  font-family: var(--display);
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.doc-content h3 {
+  font-family: var(--display);
+  font-size: 15px;
+  margin: 22px 0 8px;
+  color: var(--acc);
+}
+
+.doc-content p {
+  line-height: 1.65;
+  margin: 0 0 12px;
+  max-width: 74ch;
+}
+
+.doc-content code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  white-space: nowrap;
+}
+
+/* Platzhalter-Syntax bricht sonst ungünstig um */
+.doc-content code.doc-ph {
+  white-space: pre;
+}
+
+/* ── Hinweiskästen ──────────────────────────────────────────────── */
+
+.doc-content p.doc-note,
+.doc-content p.doc-warn {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border-left: 3px solid var(--acc);
+  background: rgba(var(--acc-r), .12);
+  max-width: none;
+}
+
+.doc-content p.doc-warn {
+  border-left-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+}
+
+/* ── Tabellen ───────────────────────────────────────────────────── */
+
+/* Breite Tabellen scrollen in sich, die Seite nicht horizontal. */
+.doc-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 14px;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 480px;
+}
+
+.doc-table th,
+.doc-table td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.doc-table th {
+  font-family: var(--display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--txt-mut);
+}
+
+.doc-table td:first-child {
+  white-space: nowrap;
+}
+
+/* ── Codeblöcke ─────────────────────────────────────────────────── */
+
+.doc-code {
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.doc-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--txt-mut);
+}
+
+.doc-code-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-hi);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--txt-mut);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.doc-code-head button:hover {
+  color: var(--acc);
+  border-color: rgba(var(--acc-r), .35);
+}
+
+.doc-code pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.doc-code code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  border: none;
+  background: none;
+  padding: 0;
+  white-space: pre;
+}
+
+/* ── Schmale Bildschirme ────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .doc-layout {
+    /* minmax(0, …): sonst ziehen lange Codezeilen die Spalte über den Bildschirm hinaus */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doc-toc {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .doc-toc-title {
+    width: 100%;
+    padding-bottom: 4px;
+  }
+
+  .doc-toc a {
+    border-left: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .doc-toc a.active {
+    border-left: none;
+    border-bottom-color: var(--acc);
+  }
+}
+
+/* ── Bilder ─────────────────────────────────────────────────────── */
+
+.doc-figure {
+  margin: 14px 0 18px;
+  max-width: 100%;
+}
+.doc-figure--narrow {
+  max-width: 460px;
+}
+.doc-figure a {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  line-height: 0;
+  cursor: zoom-in;
+}
+.doc-figure a:hover,
+.doc-figure a:focus-visible {
+  border-color: var(--line-hi);
+}
+.doc-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.doc-figure figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--txt-mut);
+}
